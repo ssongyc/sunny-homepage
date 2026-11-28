@@ -294,6 +294,7 @@ accessibility audit. These commands do not build or deploy the website.
 * About cards vertically center their text, keep linked inline text wrapped inside each paragraph, and the About section bottom padding is removed to tighten the gap before the apps section.
 * About mission copy starts with `Together, we learn, build, and create apps and games that make a difference.`
 * Apps and games are displayed in a 2-column desktop grid and 1-column mobile grid.
+* Triple Sum 2 is the first Games & Apps card, with two lossless WebP screenshots and App Store and Google Play links.
 * Subway Master is listed as a Casual Game app with App Store and Google Play links, positioned after Sky Peacemaker.
 * Subway Master, Watermelon Checker, and decibella 2 use lossless 360px/768px WebP variants through responsive `srcset` markup. Their original `subway-master.png`, `watermelon-checker.jpg`, and `decibella-2.png` files remain as compatibility fallbacks, and intrinsic dimensions are declared to stabilize layout.
 * LED POP is listed as an LED Banner app with App Store and Google Play links.

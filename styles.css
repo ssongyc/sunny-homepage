@@ -289,6 +289,21 @@ h3 {
   object-fit: contain;
 }
 
+.triple-sum-previews {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px;
+}
+
+.triple-sum-previews img {
+  width: auto;
+  height: 100%;
+  min-width: 0;
+  max-width: calc((100% - 8px) / 2);
+  object-fit: contain;
+}
+
 .watermelon-image {
   display: block;
   width: auto;
