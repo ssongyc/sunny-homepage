@@ -42,24 +42,54 @@
         border-radius: clamp(0.5rem, 2vw, 1rem);
       }
 
-      .heesu-hotspot,
-      .heesu-name {
+      .team-member {
         position: absolute;
+        pointer-events: none;
       }
 
-      .heesu-hotspot {
+      .team-member--chanwoo {
+        inset: 29.7% 60.9% 17.5% 30.1%;
+      }
+
+      .team-member--song-wook {
+        inset: 29% 52.8% 17.5% 39.8%;
+      }
+
+      .team-member--rs {
+        inset: 29% 44% 17.5% 47.2%;
+      }
+
+      .team-member--heesu {
         inset: 29.8% 35.3% 17.5% 56.6%;
+        --name-anchor: 60.5%;
+      }
+
+      .member-hotspot {
+        position: absolute;
+        inset: 0;
+        cursor: help;
+        pointer-events: auto;
+        clip-path: polygon(
+          27% 5%, 43% 0, 62% 0, 78% 6%, 84% 17%, 77% 24%, 91% 31%,
+          100% 46%, 93% 56%, 86% 60%, 88% 92%, 96% 96%, 93% 100%,
+          8% 100%, 4% 96%, 12% 92%, 17% 59%, 3% 52%, 0 45%,
+          9% 33%, 28% 25%, 22% 17%
+        );
+      }
+
+      .team-member--heesu .member-hotspot {
         clip-path: polygon(
           38% 7%, 58% 5%, 61% 0, 78% 0, 88% 7%, 85% 13%, 94% 21%,
           86% 27%, 99% 34%, 100% 49%, 86% 54%, 98% 100%, 4% 100%,
           12% 54%, 0 48%, 6% 33%, 25% 28%, 16% 22%, 22% 14%
         );
-        cursor: help;
       }
 
-      .heesu-name {
-        top: 29.8%;
-        left: 61.5%;
+      .member-name {
+        position: absolute;
+        top: 0;
+        left: var(--name-anchor, 55%);
+        white-space: nowrap;
         transform: translate(-50%, calc(-100% - 0.45rem));
         padding: 0.3rem 0.65rem;
         border: 1px solid #402619;
@@ -72,7 +102,7 @@
         visibility: hidden;
       }
 
-      .heesu-name::after {
+      .member-name::after {
         content: "";
         position: absolute;
         top: 100%;
@@ -85,7 +115,7 @@
         background: #fff8e9;
       }
 
-      .heesu-hotspot:is(:hover, :focus-visible) + .heesu-name {
+      .member-hotspot:is(:hover, :focus-visible) + .member-name {
         visibility: visible;
       }
     </style>
@@ -100,8 +130,22 @@
           height="852"
           alt="The yellow-and-white Meowscape cat in front of two developers, a planner, and an artist."
         />
-        <span class="heesu-hotspot" role="img" aria-label="Heesu" tabindex="0"></span>
-        <span class="heesu-name" aria-hidden="true">Heesu</span>
+        <div class="team-member team-member--chanwoo">
+          <span class="member-hotspot" role="img" aria-label="Chanwoo" tabindex="0"></span>
+          <span class="member-name" aria-hidden="true">Chanwoo</span>
+        </div>
+        <div class="team-member team-member--song-wook">
+          <span class="member-hotspot" role="img" aria-label="Song Wook" tabindex="0"></span>
+          <span class="member-name" aria-hidden="true">Song Wook</span>
+        </div>
+        <div class="team-member team-member--rs">
+          <span class="member-hotspot" role="img" aria-label="R.S." tabindex="0"></span>
+          <span class="member-name" aria-hidden="true">R.S.</span>
+        </div>
+        <div class="team-member team-member--heesu">
+          <span class="member-hotspot" role="img" aria-label="Heesu" tabindex="0"></span>
+          <span class="member-name" aria-hidden="true">Heesu</span>
+        </div>
       </div>
     </main>
   </body>
