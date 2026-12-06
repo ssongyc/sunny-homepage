@@ -29,24 +29,80 @@
         text-box: trim-both cap alphabetic;
       }
 
-      img {
-        display: block;
+      .illustration {
+        position: relative;
         width: 77.625%;
         margin-inline: auto;
+      }
+
+      .illustration img {
+        display: block;
+        width: 100%;
         height: auto;
         border-radius: clamp(0.5rem, 2vw, 1rem);
+      }
+
+      .heesu-hotspot,
+      .heesu-name {
+        position: absolute;
+      }
+
+      .heesu-hotspot {
+        inset: 29.8% 35.3% 17.5% 56.6%;
+        clip-path: polygon(
+          38% 7%, 58% 5%, 61% 0, 78% 0, 88% 7%, 85% 13%, 94% 21%,
+          86% 27%, 99% 34%, 100% 49%, 86% 54%, 98% 100%, 4% 100%,
+          12% 54%, 0 48%, 6% 33%, 25% 28%, 16% 22%, 22% 14%
+        );
+        cursor: help;
+      }
+
+      .heesu-name {
+        top: 29.8%;
+        left: 61.5%;
+        transform: translate(-50%, calc(-100% - 0.45rem));
+        padding: 0.3rem 0.65rem;
+        border: 1px solid #402619;
+        border-radius: 0.55rem;
+        background: #fff8e9;
+        font-size: clamp(0.75rem, 2vw, 1rem);
+        font-weight: 700;
+        line-height: 1.2;
+        pointer-events: none;
+        visibility: hidden;
+      }
+
+      .heesu-name::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        width: 0.45rem;
+        height: 0.45rem;
+        transform: translate(-50%, -50%) rotate(45deg);
+        border-right: 1px solid #402619;
+        border-bottom: 1px solid #402619;
+        background: #fff8e9;
+      }
+
+      .heesu-hotspot:is(:hover, :focus-visible) + .heesu-name {
+        visibility: visible;
       }
     </style>
   </head>
   <body>
     <main>
       <h1>MEOWSCAPE</h1>
-      <img
-        src="./meowscape-team.webp?v=03715c19bd09"
-        width="1846"
-        height="852"
-        alt="The yellow-and-white Meowscape cat in front of two developers, a planner, and an artist."
-      />
+      <div class="illustration">
+        <img
+          src="./meowscape-team.webp?v=03715c19bd09"
+          width="1846"
+          height="852"
+          alt="The yellow-and-white Meowscape cat in front of two developers, a planner, and an artist."
+        />
+        <span class="heesu-hotspot" role="img" aria-label="Heesu" tabindex="0"></span>
+        <span class="heesu-name" aria-hidden="true">Heesu</span>
+      </div>
     </main>
   </body>
 </html>
