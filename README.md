@@ -417,6 +417,34 @@ confirmed the configuration. World Movie Trailer-Web was read only.
   its own Last 42 days window shown on that card. The realtime card covers the
   last 30 minutes. Do not interpret these different periods as the same total.
 
+### Consolidated GA4 Dashboard Retention - 2026-12-07
+
+The private Data Studio `Sunny Innovation Lab | GA4 Overview` report uses the
+versioned `Sunny Cohort Retention Personal` Apps Script community connector
+for its Retention table across six GA4 properties. This is separate from the
+homepage GA4 Reports snapshot and Weekly Retention exploration above.
+
+* Google Auth Platform Personal mode limits OAuth authorization to the account
+  that created the project. The report remains `Restricted` with one owner,
+  and the connector requires viewer credentials with GA4 read-only access.
+  The External Testing seven-day refresh-token expiry does not apply. The
+  report and connector were not published publicly.
+* `Sunny Retention Personal Setup`, the unused Desktop OAuth client created
+  during onboarding, was deleted on 2026-12-07. The Apps Script OAuth client
+  used by the Retention table remained active. No credential values are kept
+  in this documentation.
+* The report date filter selects first-session dates. The connector excludes
+  cohorts whose full D14 observation day has not ended. Within each property,
+  D1, D7, and D14 use the same eligible new-user group and denominator. `—`
+  means there is no usable observation, not a reported `0%`.
+
+After the Desktop client deletion, a browser check on 2026-12-07 changed the
+filter from Nov 7–Dec 6 to Nov 17–Dec 6. All six rows updated automatically,
+and eligible first-session dates narrowed from Nov 7–22 to Nov 17–22. With
+Nov 28–Dec 6 selected, none of the cohorts had completed D14 and all six
+properties showed `—` for D1, D7, and D14. The default range was restored and
+the single-owner `Restricted` sharing setting was confirmed.
+
 ### Saved Traffic and Click Report
 
 GA4 Explore report: [Sunny Homepage - App Clicks & Social Campaigns](https://analytics.google.com/analytics/web/#/analysis/a396550436p539972581/edit/ZVRRJAfdSn2l20RSlOervQ).
