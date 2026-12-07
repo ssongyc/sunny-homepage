@@ -108,15 +108,39 @@ function rememberSelection() {
   }
 }
 
-function selectionChanged() {
+function selectionChanged(updatePath = true) {
+  if (updatePath) {
+    const previous = selectionFromPath();
+    writeSelectionPath(previous.category && previous.app ? 'pushState' : 'replaceState');
+  }
   rememberSelection();
   navigation();
   if (category && app) void loadFiles();
 }
 
+function selectionFromPath() {
+  const [, , categorySlug, appSlug] = location.pathname.toLowerCase().split('/');
+  return {
+    category: catalog.categories.find(item => item.slug === categorySlug)?.id,
+    app: catalog.apps.find(item => item.slug === appSlug)?.id
+  };
+}
+
+function writeSelectionPath(method) {
+  const categorySlug = catalog.categories.find(item => item.id === category)?.slug;
+  const appSlug = catalog.apps.find(item => item.id === app)?.slug;
+  if (!categorySlug || !appSlug) return;
+  const path = `/sounds/${categorySlug}/${appSlug}`;
+  if (location.pathname !== path) history[method](null, '', `${path}${location.search}${location.hash}`);
+}
+
 function navigation() {
   const scroll = get('apps').scrollLeft;
-  tabs('categories', catalog.categories, category, value => { if (value !== category) { category = value; selectionChanged(); } });
+  tabs('categories', catalog.categories, category, value => {
+    if (value === category) return;
+    category = value;
+    selectionChanged();
+  });
   tabs('apps', catalog.apps, app, value => { if (value !== app) { app = value; selectionChanged(); } });
   get('apps').scrollLeft = scroll;
   get('selection').textContent = catalog.apps.find(item => item.id === app)?.name ?? '';
@@ -379,7 +403,10 @@ async function openLibrary() {
   category = undefined;
   app = undefined;
   selectionError = null;
-  try {
+  const linked = selectionFromPath();
+  if (linked.category && linked.app) {
+    ({ category, app } = linked);
+  } else try {
     const saved = localStorage.getItem(LAST_SELECTION_KEY);
     if (saved === null) {
       category = catalog.categories[0].id;
@@ -395,6 +422,8 @@ async function openLibrary() {
     console.error('[Sounds] Last selection could not be restored:', failure);
     selectionError = '마지막 방문 위치를 불러오지 못했습니다. 카테고리와 앱을 선택해 주세요.';
   }
+  category = linked.category ?? category;
+  writeSelectionPath('replaceState');
   get('login').hidden = true;
   get('library').hidden = false;
   get('logout').hidden = false;
@@ -449,4 +478,13 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => { finishDrag(true); stopAutoRefresh(); });
 window.addEventListener('pageshow', () => refreshFiles());
+window.addEventListener('popstate', () => {
+  if (!catalog) return;
+  const linked = selectionFromPath();
+  if (!linked.category || !linked.app) return;
+  const changed = linked.category !== category || linked.app !== app;
+  ({ category, app } = linked);
+  writeSelectionPath('replaceState');
+  if (changed) selectionChanged(false);
+});
 openLibrary().catch(failure => { showLogin(); if (failure.status !== 401) error(); });

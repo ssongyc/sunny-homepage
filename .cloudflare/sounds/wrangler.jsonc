@@ -12,7 +12,11 @@
   "vars": {
     "DRIVE_FOLDERS": {
       "bgm/subway-master": "1ljzHAdOteiB3iPGnSW2MNO08AFyX8Ocw",
-      "sound-effect/subway-master": "1WQZ93DdOXvbE1NC-IGMr2aRz8tgAgS1n"
+      "bgm/meowscape": "1rX8WBxgj5195KEsuIOfLQnPi8fPSeWrI",
+      "bgm/triple-sum-2": "1hIgJRRABHgEByUKb9NIY-Rqm5S20aHiz",
+      "sound-effect/subway-master": "1WQZ93DdOXvbE1NC-IGMr2aRz8tgAgS1n",
+      "sound-effect/triple-sum-2": "1PznxD7lxMRsiT-3L3i8xBimhJpIhxWAt",
+      "sound-effect/meowscape": { "id": "1svoYk4SJWY4KvdKJ160fYgslB5fb7-Cv", "includeChildFolders": true }
     }
   },
   "durable_objects": {

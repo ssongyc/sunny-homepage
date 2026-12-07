@@ -126,6 +126,20 @@ network-error retry is added by the list-polling mechanism.
 
 Published URL: https://sunnyinnolab.com/sounds
 
+Category URLs are `/sounds/bgm` and `/sounds/soundeffect`. Each also accepts
+an app segment, such as `/sounds/bgm/subwaymaster` or
+`/sounds/soundeffect/meowscape`. Category and app segments are matched without
+regard to case, and the address bar uses lowercase after sign-in. The URL takes precedence over
+any saved selection for the parts it specifies. The base `/sounds` URL still
+uses the saved selection (or the initial default). Changing categories or apps
+updates browser history without reloading the page.
+
+Triple Sum 2 appears between Meowscape and Sky Peacemaker in both categories.
+Its routes are `/sounds/bgm/triplesum2` and `/sounds/soundeffect/triplesum2`.
+`DRIVE_FOLDERS` in `.cloudflare/sounds/wrangler.jsonc` maps
+`bgm/triple-sum-2` and `sound-effect/triple-sum-2` to separate Google Drive
+folders for background music and sound effects, respectively.
+
 Initially, on 2026-10-23 `/sounds` returned a GitHub 404: creating source and
 uploading an audio file did not deploy the Worker. Deployment and routing were
 subsequently completed; the current login page returns HTTP 200.
@@ -788,3 +802,46 @@ installation directory or Wrangler cache is included. All 17 reviewed changed
 files are included; no uncommitted source/resource change is intentionally left
 out of this repository. No build, lint, tests or runtime QA is repeated and no
 manual deployment is run for this Git delivery. The commit uses `[skip ci]`.
+
+
+### October 31, 2026 Meowscape BGM connection
+
+The owner requested Meowscape immediately after Subway Master in the Sounds
+app selector. The catalog adds `meowscape` in that position and `DRIVE_FOLDERS`
+maps `bgm/meowscape` to `1rX8WBxgj5195KEsuIOfLQnPi8fPSeWrI`.
+The existing read-only service account listed eight WAV files (01–07 and 09)
+from that folder; no Drive sharing or credential change was required.
+
+Deployment is prepared from the downloaded production version
+`5a9ac0c0-a5f1-4e95-9b89-1cdbd7424491`, applying the catalog insertion,
+Drive binding addition and the folder-membership correction described below. The retained JavaScript/HTML lint corrections in
+local source are not part of this isolated deployment. Authentication, drag
+ordering, last-selection behavior, existing folders, Worker routes and bindings
+remain as in that production version. No Git commit or push was requested.
+
+
+The first live check found that Drive returned these link-accessible files
+without a `parents` field despite successful folder listing, file metadata and
+media reads. The previous audio guard returned 404. When `parents` is absent,
+`belongsToFolder` now proves membership by querying the configured folder with
+the existing server-side Drive listing function, following pagination and
+rejecting repeated cursors. Explicit parent arrays retain the direct membership
+check. Missing/moved files, unregistered folders, download restrictions and
+Drive errors remain rejected; no sharing/access expansion or credential change
+was made.
+
+Wrangler 4.152.0 deployed final Worker version
+`ab16fb7f-ccb3-45cd-b0ac-14cafed54ad0` on 2026-10-31. Readback confirmed
+Subway Master → Meowscape → Sky Peacemaker, eight files (01–07 and 09), and
+HTTP 206 with correct RIFF/WAVE headers and Content-Range for all eight 4 KiB
+range reads. A download HEAD returned 200 with attachment disposition; unsigned
+listing returned 401; using a Subway file ID under the Meowscape scope returned
+404. Existing Subway BGM listing still returned eight files. The four deployed
+UI assets remained byte-identical and existing secret bindings, folder mappings
+and SoundOrder namespace were preserved.
+
+Windows browser automation stopped because it could not determine the current
+URL with sufficient confidence. No visual browser or audible playback pass is
+claimed. Verification used authenticated HTTP/API readback; no standalone app
+build, lint, automated test suite, Git commit or push was run.
+See [Meowscape deployment verification](artifacts/sounds-meowscape-2026-10-31/verification.json).

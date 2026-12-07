@@ -48,6 +48,7 @@ export function folderFor(env, category, app) {
   if (!map || typeof map !== 'object' || Array.isArray(map)) throw new Error('Invalid Drive folder mapping');
   const folder = map[`${category}/${app}`];
   if (folder === undefined) return null;
+  if (typeof folder === "object" && folder !== null && !Array.isArray(folder) && folder.includeChildFolders === true && typeof folder.id === "string" && ID.test(folder.id)) return folder;
   if (typeof folder !== 'string' || !ID.test(folder)) throw new Error('Invalid Drive folder ID');
   return folder;
 }
@@ -69,6 +70,35 @@ export async function metadata(env, id) {
 }
 
 export async function list(env, folder, cursor) {
+  if (typeof folder === "object") {
+    // Include only the configured root and its directly contained real folders.
+    const folders = [folder.id];
+    const seen = new Set();
+    let pageToken;
+    do {
+      const page = await list(env, folder.id, pageToken);
+      for (const item of page.files) {
+        if (item.mimeType !== "application/vnd.google-apps.folder") continue;
+        if (!ID.test(item.id)) throw new Error("Invalid child folder ID");
+        folders.push(item.id);
+        if (folders.length > 50) throw new Error("Too many child folders");
+      }
+      pageToken = page.nextPageToken;
+      if (pageToken && seen.has(pageToken)) throw new Error("Repeated Drive listing cursor");
+      if (pageToken) seen.add(pageToken);
+      if (seen.size > 10) throw new Error("Too many folder discovery pages");
+    } while (pageToken);
+    const result = await get(env, "", {
+      q: `(${folders.map(id => `'${id}' in parents`).join(" or ")}) and trashed = false`,
+      fields: "nextPageToken,incompleteSearch,files(id,name,mimeType,size)",
+      pageSize: "200", orderBy: "name", includeItemsFromAllDrives: "true",
+      ...(cursor ? { pageToken: cursor } : {})
+    });
+    if (!result.ok) throw new DriveError("drive_listing", result.status);
+    const data = await result.json();
+    if (data.incompleteSearch || !Array.isArray(data.files)) throw new Error("Incomplete Drive listing");
+    return data;
+  }
   const parent = await metadata(env, folder);
   if (!parent || parent.trashed || parent.mimeType !== 'application/vnd.google-apps.folder') throw new DriveError('drive_folder_unavailable');
   const result = await get(env, '', {

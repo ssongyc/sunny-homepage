@@ -10,16 +10,18 @@ const ROOT = '/sounds';
 const COOKIE = '__Secure-sunny-sounds';
 const AGE = 8 * 60 * 60;
 const encoder = new TextEncoder();
-const categories = [{ id: 'bgm', name: 'BGM' }, { id: 'sound-effect', name: 'Sound Effect' }];
+const categories = [{ id: 'bgm', name: 'BGM', slug: 'bgm' }, { id: 'sound-effect', name: 'Sound Effect', slug: 'soundeffect' }];
 const apps = [
-  ['subway-master', 'Subway Master'], ['sky-peacemaker', 'Sky Peacemaker'],
+  ['subway-master', 'Subway Master'], ['meowscape', 'Meowscape'],
+  ['triple-sum-2', 'Triple Sum 2'],
+  ['sky-peacemaker', 'Sky Peacemaker'],
   ['led-pop', 'LED POP'], ['simply-multi-timer', 'Simply Multi Timer'],
   ['world-movie-trailer', 'World Movie Trailer'], ['world-book-ranking', 'World Book Ranking'],
   ['scanatory', 'Scanatory'], ['watermelon-checker', 'Watermelon Checker'],
   ['histree', 'Histree'], ['wisdom-qclock', 'Wisdom Qclock'],
   ['dual-flashlight', 'Dual Flashlight'], ['play-memo', 'Play Memo'],
   ['decibella-2', 'decibella 2'], ['decibella', 'decibella'], ['find-four', 'Find Four']
-].map(([id, name]) => ({ id, name }));
+].map(([id, name]) => ({ id, name, slug: id.replace(/-/g, '') }));
 const types = { mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac', flac: 'audio/flac', webm: 'audio/webm' };
 
 function response(body, status = 200, headers = {}) {
@@ -84,6 +86,22 @@ function soundKey(url) {
   const parts = key.split('/');
   if (parts.length !== 3 || !categories.some(c => c.id === parts[0]) || !apps.some(a => a.id === parts[1]) || !parts[2] || parts[2] === '.' || parts[2] === '..') return null;
   return /^[A-Za-z0-9_-]+$/.test(parts[2]) ? { id: parts[2], category: parts[0], app: parts[1] } : null;
+}
+
+async function belongsToFolder(env, file, folder) {
+  if (typeof folder === "string" && Array.isArray(file.parents)) return file.parents.includes(folder);
+  // Drive can omit parents for link-accessible files. Prove membership using
+  // the same server-side, allowlisted-folder query as the authenticated list.
+  const visited = new Set();
+  let cursor;
+  do {
+    const page = await driveList(env, folder, cursor);
+    if (page.files.some(item => item.id === file.id)) return true;
+    cursor = page.nextPageToken;
+    if (cursor && visited.has(cursor)) throw new Error('Repeated Drive listing cursor');
+    if (cursor) visited.add(cursor);
+  } while (cursor);
+  return false;
 }
 
 function audioType(file) {
@@ -154,7 +172,12 @@ async function handle(request, env) {
     return json({}, 200, { 'Set-Cookie': cookie(`${payload}.${signature}`, AGE) });
   }
 
-  if ([ROOT, `${ROOT}/`].includes(url.pathname)) return response(request.method === 'HEAD' ? null : page, 200, { 'Content-Type': 'text/html; charset=utf-8' });
+  const [categorySlug, appSlug, ...extraSegments] = url.pathname.slice(ROOT.length + 1).toLowerCase().split('/');
+  if (url.pathname === ROOT || url.pathname === `${ROOT}/` ||
+      (!extraSegments.length && categories.some(item => item.slug === categorySlug) &&
+       (appSlug === undefined || apps.some(item => item.slug === appSlug)))) {
+    return response(request.method === 'HEAD' ? null : page, 200, { 'Content-Type': 'text/html; charset=utf-8' });
+  }
   if (url.pathname === `${ROOT}/styles.css`) return response(request.method === 'HEAD' ? null : styles, 200, { 'Content-Type': 'text/css; charset=utf-8' });
   if (url.pathname === `${ROOT}/client.js`) return response(request.method === 'HEAD' ? null : client, 200, { 'Content-Type': 'text/javascript; charset=utf-8' });
   if (url.pathname === `${ROOT}/licenses.txt`) return response(request.method === 'HEAD' ? null : licenses, 200, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -183,7 +206,7 @@ async function handle(request, env) {
   const folder = folderFor(env, selected.category, selected.app);
   if (!folder) return response(null, 404);
   const metadata = await driveMetadata(env, selected.id);
-  if (!metadata || metadata.trashed || !metadata.parents?.includes(folder) || !audioType(metadata)) return response(null, 404);
+  if (!metadata || metadata.trashed || !audioType(metadata) || !await belongsToFolder(env, metadata, folder)) return response(null, 404);
   if (!metadata.capabilities?.canDownload) return response(null, 403);
   const size = Number(metadata.size);
   if (!Number.isSafeInteger(size) || size < 0) return response(null, 503);

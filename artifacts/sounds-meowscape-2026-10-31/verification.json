@@ -1,0 +1,84 @@
+{
+  "date": "2026-10-31",
+  "version": "ab16fb7f-ccb3-45cd-b0ac-14cafed54ad0",
+  "appOrder": [
+    {
+      "id": "subway-master",
+      "name": "Subway Master"
+    },
+    {
+      "id": "meowscape",
+      "name": "Meowscape"
+    },
+    {
+      "id": "sky-peacemaker",
+      "name": "Sky Peacemaker"
+    }
+  ],
+  "fileCount": 8,
+  "audio": [
+    {
+      "name": "01_sunlit_paws.wav",
+      "status": 206,
+      "bytes": 4096,
+      "contentRange": "bytes 0-4095/11044216",
+      "type": "audio/wav"
+    },
+    {
+      "name": "02_velvet_waltz.wav",
+      "status": 206,
+      "bytes": 4096,
+      "contentRange": "bytes 0-4095/9072044",
+      "type": "audio/wav"
+    },
+    {
+      "name": "03_beyond_the_door.wav",
+      "status": 206,
+      "bytes": 4096,
+      "contentRange": "bytes 0-4095/14112044",
+      "type": "audio/wav"
+    },
+    {
+      "name": "04_a_memory_of_you.wav",
+      "status": 206,
+      "bytes": 4096,
+      "contentRange": "bytes 0-4095/13369308",
+      "type": "audio/wav"
+    },
+    {
+      "name": "05_lantern_forest.wav",
+      "status": 206,
+      "bytes": 4096,
+      "contentRange": "bytes 0-4095/18586580",
+      "type": "audio/wav"
+    },
+    {
+      "name": "06_clockwork_cabinet.wav",
+      "status": 206,
+      "bytes": 4096,
+      "contentRange": "bytes 0-4095/9769892",
+      "type": "audio/wav"
+    },
+    {
+      "name": "07_midnight_whiskers.wav",
+      "status": 206,
+      "bytes": 4096,
+      "contentRange": "bytes 0-4095/11546224",
+      "type": "audio/wav"
+    },
+    {
+      "name": "09_home_together.wav",
+      "status": 206,
+      "bytes": 4096,
+      "contentRange": "bytes 0-4095/11289644",
+      "type": "audio/wav"
+    }
+  ],
+  "anonymousStatus": 401,
+  "crossFolderStatus": 404,
+  "downloadStatus": 200,
+  "subwayFileCount": 8,
+  "browserVisualVerification": "not performed; Windows Computer Use could not determine current URL and stopped",
+  "originalUiModulesByteIdentical": true,
+  "existingBindingsAndOrderingNamespacePreserved": true
+}
