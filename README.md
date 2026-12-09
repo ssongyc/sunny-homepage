@@ -17,6 +17,7 @@ https://sunnyinnolab.com/
 * `CNAME`: GitHub Pages custom domain (`sunnyinnolab.com`).
 * `sitemap.xml`: sitemap containing the canonical homepage URL only.
 * `robots.txt`: allows public-page crawling, excludes `/sounds`, and advertises the homepage sitemap.
+* `meowscape/index.html`: standalone Meowscape team page.
 * `worldmovietrailer/index.html`: legacy placeholder with centered World Movie Trailer text; not the separately hosted movie web app.
 * `assets/apps/`: app and game images.
 * `assets/brand/`: official logo, social preview, favicon, and Apple touch icon.
@@ -285,13 +286,20 @@ legacy configuration is not an ESLint 9+ flat config. This lint scope covers
 HTML and CSS validation commands (development-only npm cache tools):
 
 ```powershell
-npx --yes html-validate@11.16.2 index.html worldmovietrailer/index.html .cloudflare/sounds/index.html
+npx --yes html-validate@11.16.2 index.html meowscape/index.html worldmovietrailer/index.html .cloudflare/sounds/index.html
 npx --yes stylelint@17.16.0 styles.css .cloudflare/sounds/styles.css --config .stylelintrc.json
 ```
 
 The CSS rules check syntax-related correctness, unknown properties/functions,
 duplicate declarations and invalid hex colors; they are not a full design or
 accessibility audit. These commands do not build or deploy the website.
+
+### Automated Tests
+
+With Node.js 24, run `node --test .checks/contracts.test.mjs` from the repository
+root. This suite checks GA4's production hostname guard and tag initialization,
+and verifies Sounds order persistence and stale-version rejection. It uses
+local fixtures only; it does not contact GA4, Drive, or a deployed Worker.
 
 ## Current Homepage Notes
 
@@ -435,8 +443,11 @@ confirmed the configuration. World Movie Trailer-Web was read only.
 
 The private Data Studio `Sunny Innovation Lab | GA4 Overview` report uses the
 versioned `Sunny Cohort Retention Personal` Apps Script community connector
-for its Retention table across six GA4 properties. This is separate from the
-homepage GA4 Reports snapshot and Weekly Retention exploration above.
+for its Retention table. As of 2026-12-08, Overview, Acquisition, Trends,
+Retention, and Realtime show the same 12 properties. The inactive Swish Swap
+property in Trash and WMT Mobile Original are not included in those five tabs.
+This is separate from the homepage GA4 Reports snapshot and Weekly Retention
+exploration above.
 
 * Google Auth Platform Personal mode limits OAuth authorization to the account
   that created the project. The report remains `Restricted` with one owner,
@@ -458,6 +469,12 @@ and eligible first-session dates narrowed from Nov 7–22 to Nov 17–22. With
 Nov 28–Dec 6 selected, none of the cohorts had completed D14 and all six
 properties showed `—` for D1, D7, and D14. The default range was restored and
 the single-owner `Restricted` sharing setting was confirmed.
+
+On 2026-12-08, the expanded Retention table returned all 12 property rows,
+including explicit missing-observation results. The separate private Realtime
+web app polls while its page is open, every 12 minutes. A server-side check on
+2026-12-07 confirmed two requests 12 minutes and 1 second apart, without an
+intervening page load. That check did not verify the automatic result on screen.
 
 ### Saved Traffic and Click Report
 
@@ -651,13 +668,28 @@ Cloudflare DNS points the apex domain and `www` host to GitHub Pages.
 * Repository: https://github.com/ssongyc/sunny-homepage
 * Website: https://sunnyinnolab.com/
 * Legacy World Movie Trailer placeholder: https://sunnyinnolab.com/worldmovietrailer/
-* Current website (legacy Pages redirects here): https://sunnyinnolab.com
+* Current World Movie Trailer web app: https://worldmovietrailer.sunnyinnolab.com/
 * Email: `contact@sunnyinnolab.com` is routed directly to Google Workspace.
 
 World Book Ranking and the movie web app use separate hosting/projects; this
 repository does not contain their application code or deployment configuration.
 
+### AdSense Ownership And Review
+
+Commit `2a1f511` added the site's AdSense verification meta tag to `index.html`.
+GitHub Pages served the tag on 2026-12-09, and AdSense verified ownership of
+`sunnyinnolab.com`. The site review was requested and last observed as
+`Getting ready` that day. The verification tag is not an ad loader; this
+repository does not configure ad units or Auto ads.
+
 ## Maintenance Review
+
+On 2026-12-09, the unused `assets/brand/sunny-logo-white.png` variant was
+removed after checking the homepage, metadata, and remaining asset references.
+The published social preview still uses `assets/brand/sunny-social-card.png`.
+The Sounds API routes and Durable Object binding were retained because they
+have active consumers. The maintenance check passed ESLint, HTML Validate,
+Stylelint, and all three local contract tests described above.
 
 On 2026-10-09, the tracked HTML, CSS, assets, crawler files, and domain declaration
 were reviewed for references. No unused file or application API was confirmed.
