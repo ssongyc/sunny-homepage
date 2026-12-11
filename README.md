@@ -475,10 +475,29 @@ properties showed `—` for D1, D7, and D14. The default range was restored and
 the single-owner `Restricted` sharing setting was confirmed.
 
 On 2026-12-08, the expanded Retention table returned all 12 property rows,
-including explicit missing-observation results. The separate private Realtime
-web app polls while its page is open, every 12 minutes. A server-side check on
-2026-12-07 confirmed two requests 12 minutes and 1 second apart, without an
-intervening page load. That check did not verify the automatic result on screen.
+including explicit missing-observation results.
+
+### Private Realtime web app
+
+The owner-only [Realtime web app](https://script.google.com/macros/s/AKfycbysl2ywENwNoolMU1w3sezIEt2xGGcITqzq_S74rPpKRUQvBC0edTaTNWjV6auDK7lf/exec)
+keeps two separate tables for the same 12 active GA4 properties, including
+Triple Sum 2 and Subway Master:
+
+* **Realtime active users:** One row per property, with 5-minute and 30-minute
+  active-user counts and a sum that does not deduplicate across properties.
+* **Active users by city:** Recent 30-minute active users by country and city.
+  A property can have multiple city rows.
+
+Select the top-right **새로고침** button to query both tables. Each table shows
+its own last successful query time in Toronto and property query status.
+Opening the page, returning to the tab, or leaving it open does not query GA4.
+There is no scheduled refresh. On 2026-12-11, a manual refresh returned 12/12
+properties in both tables and showed Triple Sum 2 and Subway Master in the
+5-minute and 30-minute table.
+
+Before manual-only refresh, a server-side check on 2026-12-07 recorded two
+requests 12 minutes and 1 second apart without an intervening page load. That
+check did not verify an automatic update on screen.
 
 ### Consolidated GA4 Realtime report manual refresh
 
