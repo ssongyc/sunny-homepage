@@ -507,8 +507,19 @@ The check did not verify an automatic update on screen.
 
 The [Data Studio Realtime page](https://datastudio.google.com/u/1/reporting/08123a90-d608-49b9-8c42-54789d4f914a/page/p_s9dldsxz9d)
 uses manual refresh. Open **More report actions → Refresh data** and check the
-query timestamps in both the active-user total and the city table. The date on
-an already displayed row can predate the current browser session.
+`Last Query (EST)` column in both tables. The date on an already displayed row
+can predate the current browser session.
+
+* **Active-user totals:** The columns are labeled `AU | 5 m` and `AU | 30 m`.
+  Both AU columns were moved left to give `Last Query (EST)` enough width for
+  the full timestamp. The table shows all 13 rows (12 properties plus the
+  sum), with about one row of space before the pagination controls.
+* **City breakdown:** The 30-minute column is labeled `AU | 30 m`. The table
+  sits just below the totals and shares its left edge so the rightmost column
+  fits on the report canvas. `Property` is wide enough to show all 12 names.
+  The AU title and values are left-aligned, and the gap between the query-time
+  and AU headings is about half its previous size without cutting off the
+  timestamps.
 
 For a Lightbella check, select **새로고침** in the
 [Lightbella city dashboard](https://script.google.com/macros/s/AKfycbz1XyeDTPE3eHZKhKFT1hp7TQYK_ZCsQ7RFB6dIJ3yIH2keEjwfn_lEZhOZex3pnsBh/exec)
