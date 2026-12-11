@@ -8,6 +8,7 @@
 
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  window.gtag('consent', 'default', { analytics_storage: 'granted' });
   window.gtag('js', new Date());
   window.gtag('config', measurementId);
   const script = document.createElement('script');
