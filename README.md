@@ -480,6 +480,21 @@ web app polls while its page is open, every 12 minutes. A server-side check on
 2026-12-07 confirmed two requests 12 minutes and 1 second apart, without an
 intervening page load. That check did not verify the automatic result on screen.
 
+### Consolidated GA4 Realtime report manual refresh
+
+The [Data Studio Realtime page](https://datastudio.google.com/u/1/reporting/08123a90-d608-49b9-8c42-54789d4f914a/page/p_s9dldsxz9d)
+uses manual refresh. Open **More report actions → Refresh data** and check the
+query timestamps in both the active-user total and the city table. The date on
+an already displayed row can predate the current browser session.
+
+For a Lightbella check, select **새로고침** in the
+[Lightbella city dashboard](https://script.google.com/macros/s/AKfycbz1XyeDTPE3eHZKhKFT1hp7TQYK_ZCsQ7RFB6dIJ3yIH2keEjwfn_lEZhOZex3pnsBh/exec)
+and reload the [Lightbella GA4 Realtime report](https://analytics.google.com/analytics/web/?authuser=1#/a396550436p567641796/realtime/overview?params=_u..nav%3Dmaui)
+at the same time. On 2026-12-11, all three views agreed on one active user in
+the last 30 minutes and one in Toronto, Canada. The consolidated total and
+city rows were queried at 09:55:53 Toronto time, two seconds after the
+Lightbella city dashboard.
+
 ### Saved Traffic and Click Report
 
 GA4 Explore report: [Sunny Homepage - App Clicks & Social Campaigns](https://analytics.google.com/analytics/web/#/analysis/a396550436p539972581/edit/ZVRRJAfdSn2l20RSlOervQ).
