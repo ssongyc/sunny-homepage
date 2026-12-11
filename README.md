@@ -488,16 +488,20 @@ Triple Sum 2 and Subway Master:
 * **Active users by city:** Recent 30-minute active users by country and city.
   A property can have multiple city rows.
 
-Select the top-right **새로고침** button to query both tables. Each table shows
-its own last successful query time in Toronto and property query status.
-Opening the page, returning to the tab, or leaving it open does not query GA4.
-There is no scheduled refresh. On 2026-12-11, a manual refresh returned 12/12
-properties in both tables and showed Triple Sum 2 and Subway Master in the
-5-minute and 30-minute table.
+Version 15 queries GA4 only when you select the top-right **새로고침**
+(Refresh data) button. Opening the page, returning to the tab, or leaving it
+open does not start a query. Each table shows its own last successful query
+time in Toronto and property query status. The former 12-minute auto-refresh
+deployments are archived.
 
-Before manual-only refresh, a server-side check on 2026-12-07 recorded two
-requests 12 minutes and 1 second apart without an intervening page load. That
-check did not verify an automatic update on screen.
+On 2026-12-11, the initial page showed blank query times. After a manual
+refresh, both tables showed **12/12 properties**. The totals table completed
+at **10:00:04 EST** and the city table at **10:00:09 EST**. The totals table
+included 5-minute and 30-minute counts for Triple Sum 2 and Subway Master.
+
+Historical check for the archived behavior (2026-12-07). Server logs recorded
+two requests 12 minutes and 1 second apart without an intervening page load.
+The check did not verify an automatic update on screen.
 
 ### Consolidated GA4 Realtime report manual refresh
 
