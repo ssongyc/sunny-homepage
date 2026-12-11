@@ -337,6 +337,10 @@ Google Analytics 4 is initialized by shared `analytics.js` from `index.html` and
 production hostname `sunnyinnolab.com` loads the Google tag. Local files,
 localhost, GitHub Pages hostnames and preview hosts do not send analytics.
 
+The production tag sets `analytics_storage` to `granted` by default before
+GA4 initialization. This is not an explicit visitor consent choice and does not
+change advertising consent defaults.
+
 ### Measurement Improvements - 2026-10-14
 
 Compared with the current World Book Ranking and World Movie Trailer web
