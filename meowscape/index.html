@@ -14,139 +14,36 @@
       }
 
       main {
-        --title-gap: clamp(1.25rem, 3vw, 2rem);
         max-width: 72rem;
         margin-inline: auto;
-        padding: var(--title-gap) clamp(1rem, 4vw, 3rem) 2rem;
+        padding: clamp(2rem, 6vw, 4rem) clamp(1rem, 4vw, 3rem) 2rem;
       }
 
       h1 {
-        margin: 0 0 calc(var(--title-gap) * 1.5);
+        margin: 0 0 clamp(1.25rem, 3vw, 2rem);
         font-size: clamp(1.75rem, 7.8vw, 5rem);
         font-weight: 800;
         line-height: 1.05;
         text-align: center;
-        text-box: trim-both cap alphabetic;
       }
 
-      .illustration {
-        position: relative;
-        width: 77.625%;
-        margin-inline: auto;
-      }
-
-      .illustration img {
+      img {
         display: block;
         width: 100%;
         height: auto;
         border-radius: clamp(0.5rem, 2vw, 1rem);
-      }
-
-      .team-member {
-        position: absolute;
-        pointer-events: none;
-      }
-
-      .team-member--chanwoo {
-        inset: 29.7% 60.9% 17.5% 30.1%;
-      }
-
-      .team-member--song-wook {
-        inset: 29% 52.8% 17.5% 39.8%;
-      }
-
-      .team-member--rs {
-        inset: 29% 44% 17.5% 47.2%;
-      }
-
-      .team-member--heesu {
-        inset: 29.8% 35.3% 17.5% 56.6%;
-        --name-anchor: 60.5%;
-      }
-
-      .member-hotspot {
-        position: absolute;
-        inset: 0;
-        cursor: help;
-        pointer-events: auto;
-        clip-path: polygon(
-          27% 5%, 43% 0, 62% 0, 78% 6%, 84% 17%, 77% 24%, 91% 31%,
-          100% 46%, 93% 56%, 86% 60%, 88% 92%, 96% 96%, 93% 100%,
-          8% 100%, 4% 96%, 12% 92%, 17% 59%, 3% 52%, 0 45%,
-          9% 33%, 28% 25%, 22% 17%
-        );
-      }
-
-      .team-member--heesu .member-hotspot {
-        clip-path: polygon(
-          38% 7%, 58% 5%, 61% 0, 78% 0, 88% 7%, 85% 13%, 94% 21%,
-          86% 27%, 99% 34%, 100% 49%, 86% 54%, 98% 100%, 4% 100%,
-          12% 54%, 0 48%, 6% 33%, 25% 28%, 16% 22%, 22% 14%
-        );
-      }
-
-      .member-name {
-        position: absolute;
-        top: 0;
-        left: var(--name-anchor, 55%);
-        white-space: nowrap;
-        transform: translate(-50%, calc(-100% - 0.45rem));
-        padding: 0.3rem 0.65rem;
-        border: 1px solid #402619;
-        border-radius: 0.55rem;
-        background: #fff8e9;
-        font-size: clamp(0.75rem, 2vw, 1rem);
-        font-weight: 700;
-        line-height: 1.2;
-        pointer-events: none;
-        visibility: hidden;
-      }
-
-      .member-name::after {
-        content: "";
-        position: absolute;
-        top: 100%;
-        left: 50%;
-        width: 0.45rem;
-        height: 0.45rem;
-        transform: translate(-50%, -50%) rotate(45deg);
-        border-right: 1px solid #402619;
-        border-bottom: 1px solid #402619;
-        background: #fff8e9;
-      }
-
-      .member-hotspot:is(:hover, :focus-visible) + .member-name {
-        visibility: visible;
       }
     </style>
   </head>
   <body>
     <main>
       <h1>MEOWSCAPE</h1>
-      <div class="illustration">
-        <img
-          src="./meowscape-team.webp?v=03715c19bd09"
-          width="1846"
-          height="852"
-          alt="The yellow-and-white Meowscape cat in front of two developers, a planner, and an artist."
-        />
-        <div class="team-member team-member--chanwoo">
-          <span class="member-hotspot" role="img" aria-label="Chanwoo" tabindex="0"></span>
-          <span class="member-name" aria-hidden="true">Chanwoo</span>
-        </div>
-        <div class="team-member team-member--song-wook">
-          <span class="member-hotspot" role="img" aria-label="Song Wook" tabindex="0"></span>
-          <span class="member-name" aria-hidden="true">Song Wook</span>
-        </div>
-        <div class="team-member team-member--rs">
-          <span class="member-hotspot" role="img" aria-label="R.S." tabindex="0"></span>
-          <span class="member-name" aria-hidden="true">R.S.</span>
-        </div>
-        <div class="team-member team-member--heesu">
-          <span class="member-hotspot" role="img" aria-label="Heesu" tabindex="0"></span>
-          <span class="member-name" aria-hidden="true">Heesu</span>
-        </div>
-      </div>
+      <img
+        src="./meowscape-team.webp"
+        width="1536"
+        height="1024"
+        alt="The yellow-and-white Meowscape cat in front of two developers, a planner, and an artist."
+      />
     </main>
   </body>
 </html>

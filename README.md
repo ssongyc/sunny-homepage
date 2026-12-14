@@ -14,10 +14,17 @@ https://sunnyinnolab.com/
 * `.eslintrc.json`: ESLint 8 recommended rules for browser JavaScript.
 * `.htmlvalidate.json`: recommended HTML validation with self-closing void tags.
 * `.stylelintrc.json`: CSS correctness checks, without formatting-only rules.
+* `.checks/contracts.test.mjs`: local GA4 and Sounds contract tests.
+* `.cloudflare/sounds/`: protected library UI, Worker, Drive client and shared ordering.
 * `CNAME`: GitHub Pages custom domain (`sunnyinnolab.com`).
 * `sitemap.xml`: sitemap containing the canonical homepage URL only.
 * `robots.txt`: allows public-page crawling, excludes `/sounds`, and advertises the homepage sitemap.
-* `meowscape/index.html`: standalone Meowscape team page.
+* `ads.txt`: AdSense authorized seller record at the site root.
+* `meowscape/index.html`: standalone team page restored with the original
+  1536 × 1024 `meowscape-team.webp` illustration and no interactive name labels.
+* `tools/ga4-retention-connector/`: six-property Apps Script draft. It is
+  not the deployed 12-property Personal connector. Publishing this repository
+  does not update the Apps Script deployment.
 * `worldmovietrailer/index.html`: legacy placeholder with centered World Movie Trailer text; not the separately hosted movie web app.
 * `assets/apps/`: app and game images.
 * `assets/brand/`: official logo, social preview, favicon, and Apple touch icon.
@@ -279,8 +286,8 @@ npx --yes eslint@8.57.1 analytics.js ".cloudflare/sounds/*.js" --no-ignore --max
 
 This is a development-only tool, not a shipped dependency or a build step.
 This command may download ESLint into npm's cache if it is not installed.
-ESLint 8 is used here to match the existing installed workstation tool; the
-legacy configuration is not an ESLint 9+ flat config. This lint scope covers
+ESLint 8 is no longer supported. The command pins it for compatibility with
+the legacy `.eslintrc.json`, not an ESLint 9+ flat config. This lint scope covers
 `analytics.js` and all four Sounds JavaScript modules. The Worker/Drive/order files use a scoped ES-module/service-worker override; the client keeps browser globals. `--no-ignore` includes the authored dot-directory files explicitly. This does not validate HTML, CSS, JSON-LD, accessibility or runtime event receipt.
 
 HTML and CSS validation commands (development-only npm cache tools):
@@ -297,7 +304,8 @@ accessibility audit. These commands do not build or deploy the website.
 ### Automated Tests
 
 With Node.js 24, run `node --test .checks/contracts.test.mjs` from the repository
-root. This suite checks GA4's production hostname guard and tag initialization,
+root. This suite checks GA4's production hostname guard, the default
+`analytics_storage: granted` command before `js` and `config`, and the tag loader,
 and verifies Sounds order persistence and stale-version rejection. It uses
 local fixtures only; it does not contact GA4, Drive, or a deployed Worker.
 
@@ -443,7 +451,22 @@ confirmed the configuration. World Movie Trailer-Web was read only.
   its own Last 42 days window shown on that card. The realtime card covers the
   last 30 minutes. Do not interpret these different periods as the same total.
 
-### Consolidated GA4 Dashboard Retention - 2026-12-07
+### Consolidated GA4 Dashboard
+
+Overview compares active users, their change against the preceding equal
+period, new users, sessions, session length, engagement rate and sessions
+per active user. Key events are hidden. Acquisition shows the top five
+channels. Trends uses newest-first daily tables with in-cell bars, including
+App Total DAU and Web Total DAU. Geography and Engagement have separate tabs.
+
+On 2026-12-14, World Movie Trailer Web and WMT Mobile | v2 switched from
+Blended to Device-based reporting. The other ten properties were unchanged.
+After refreshing Overview, active users and new users matched the GA4 reports
+for both properties over 7, 30 and 90 days ending Dec 13. This comparison
+does not establish that earlier counts were duplicates. Trends shows daily
+counts; summing those rows can count a returning user on multiple days.
+
+#### Retention
 
 The private Data Studio `Sunny Innovation Lab | GA4 Overview` report uses the
 versioned `Sunny Cohort Retention Personal` Apps Script community connector
@@ -454,15 +477,19 @@ This is separate from the homepage GA4 Reports snapshot and Weekly Retention
 exploration above.
 
 * Google Auth Platform Personal mode limits OAuth authorization to the account
-  that created the project. The report remains `Restricted` with one owner,
-  and the connector requires viewer credentials with GA4 read-only access.
+  that created the project. The report remains `Restricted` with one owner
+  and one designated editor. Editing the report does not grant connector
+  access or access to the separate owner-only Realtime web app. The connector
+  requires viewer credentials with GA4 read-only access.
   The External Testing seven-day refresh-token expiry does not apply. The
   report and connector were not published publicly.
 * `Sunny Retention Personal Setup`, the unused Desktop OAuth client created
   during onboarding, was deleted on 2026-12-07. The Apps Script OAuth client
   used by the Retention table remained active. No credential values are kept
   in this documentation.
-* The report date filter selects first-session dates. The connector excludes
+* The cohort table has its own first-session date filter, separate from the
+  general report period. On Dec 14 the default report period was Dec 7–13
+  and the default cohort period was Nov 22–28. The connector excludes
   cohorts whose full D14 observation day has not ended. Within each property,
   D1, D7, and D14 use the same eligible new-user group and denominator. `—`
   means there is no usable observation, not a reported `0%`.
@@ -506,20 +533,36 @@ The check did not verify an automatic update on screen.
 ### Consolidated GA4 Realtime report manual refresh
 
 The [Data Studio Realtime page](https://datastudio.google.com/u/1/reporting/08123a90-d608-49b9-8c42-54789d4f914a/page/p_s9dldsxz9d)
-uses manual refresh. Open **More report actions → Refresh data** and check the
+uses manual refresh. As an owner or editor, open **More report actions → Refresh data** and check the
 `Last Query (EST)` column in both tables. The date on an already displayed row
 can predate the current browser session.
+
+On 2026-12-12, one menu refresh advanced both tables from 05:06 to 05:22 EST.
+The totals table reported 12/12 properties. Viewer refresh was still disabled
+in both the original report and a private sample report, despite the Workspace
+restriction being turned off. The sample report's button actions did not offer
+`Refresh data`. No refresh button was added to the report canvas. The separate
+web app's button refreshes only that app.
 
 * **Active-user totals:** The columns are labeled `AU | 5 m` and `AU | 30 m`.
   Both AU columns were moved left to give `Last Query (EST)` enough width for
   the full timestamp. The table shows all 13 rows (12 properties plus the
   sum), with about one row of space before the pagination controls.
-* **City breakdown:** The 30-minute column is labeled `AU | 30 m`. The table
-  sits just below the totals and shares its left edge so the rightmost column
+* **City breakdown:** The 30-minute column is labeled `AU | 30 m`. Rows
+  include platform. Rows with observations come first, then the table sorts
+  by property, country and city. Keep `(other)` in the breakdown; it is not
+  necessarily an extra user. The table sits just below the totals and
+  shares its left edge so the rightmost column
   fits on the report canvas. `Property` is wide enough to show all 12 names.
   The AU title and values are left-aligned, and the gap between the query-time
   and AU headings is about half its previous size without cutting off the
   timestamps.
+* **Map and chart:** The country map covers the last 30 minutes. The
+  property chart below it shows both 5-minute and 30-minute counts.
+  These are rolling windows, not simultaneous connections. The two tables,
+  map and chart share a query result. On 2026-12-14, one manual refresh
+  returned 12/12 properties with matching timestamps in both tables and
+  all 24 property counts matching between the totals table and chart.
 
 For a Lightbella check, select **새로고침** in the
 [Lightbella city dashboard](https://script.google.com/macros/s/AKfycbz1XyeDTPE3eHZKhKFT1hp7TQYK_ZCsQ7RFB6dIJ3yIH2keEjwfn_lEZhOZex3pnsBh/exec)
@@ -736,6 +779,16 @@ GitHub Pages served the tag on 2026-12-09, and AdSense verified ownership of
 repository does not configure ad units or Auto ads.
 
 ## Maintenance Review
+
+On 2026-12-14, all 30 tracked non-artifact images had references and all six
+Sounds API routes had client call sites. ESLint, HTML validation, Stylelint
+and all three local contract tests passed. There is no project Prettier
+configuration. The following optional check reported differences from
+Prettier defaults in all 12 files; it does not rewrite them:
+
+```powershell
+npx --yes prettier@3.6.2 --check analytics.js styles.css index.html meowscape/index.html worldmovietrailer/index.html ".cloudflare/sounds/*.{html,css,js}" .checks/contracts.test.mjs
+```
 
 On 2026-12-09, the unused `assets/brand/sunny-logo-white.png` variant was
 removed after checking the homepage, metadata, and remaining asset references.

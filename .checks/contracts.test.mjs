@@ -30,7 +30,12 @@ test('the canonical host queues GA4 config and creates the expected loader', () 
     IntersectionObserver: class {}
   });
   assert.equal(window[`ga-disable-${measurementId}`], false);
-  assert.deepEqual(Array.from(window.dataLayer[1]), ['config', measurementId]);
+  const [consent, init, config] = window.dataLayer;
+  assert.deepEqual(structuredClone([...consent]), [
+    'consent', 'default', { analytics_storage: 'granted' }
+  ]);
+  assert.equal(init[0], 'js');
+  assert.deepEqual([...config], ['config', measurementId]);
   assert.equal(scripts.length, 1);
   assert.equal(scripts[0].name, 'script');
   assert.equal(scripts[0].src, `https://www.googletagmanager.com/gtag/js?id=${measurementId}`);

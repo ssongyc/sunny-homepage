@@ -1,0 +1,22 @@
+{
+  "timeZone": "America/Toronto",
+  "runtimeVersion": "V8",
+  "exceptionLogging": "STACKDRIVER",
+  "dependencies": {
+    "enabledAdvancedServices": [
+      {"userSymbol": "AnalyticsData", "serviceId": "analyticsdata", "version": "v1beta"}
+    ]
+  },
+  "oauthScopes": ["https://www.googleapis.com/auth/analytics.readonly"],
+  "dataStudio": {
+    "name": "Sunny GA4 Cohort Retention",
+    "company": "Sunny Innovation Lab",
+    "companyUrl": "https://sunnyinnolab.com/",
+    "logoUrl": "https://www.gstatic.com/images/branding/product/1x/data_connector_48dp.png",
+    "addOnUrl": "https://sunnyinnolab.com/",
+    "supportUrl": "https://sunnyinnolab.com/#contact",
+    "description": "Private read-only GA4 D1, D7, and D14 cohort counts for the Sunny Innovation Lab dashboard.",
+    "sources": ["GOOGLE_ANALYTICS"],
+    "feeType": ["FREE"]
+  }
+}
