@@ -475,3 +475,43 @@ h3 {
     transform: none;
   }
 }
+
+/* Editorial guides share the homepage palette and wrap long headings. */
+.guide-page {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.guide-page h1 {
+  white-space: normal;
+  line-height: 1.08;
+}
+
+.guide-intro {
+  margin-bottom: 44px;
+}
+
+.guide-page article > section + section {
+  margin-top: 36px;
+}
+
+.guide-page li + li {
+  margin-top: 12px;
+}
+
+.guide-page article > section a,
+#guides article a {
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+#guides article a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+#guides {
+  scroll-margin-top: 88px;
+}
