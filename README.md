@@ -47,7 +47,7 @@ with independent enable switches, messages and schedules for the main page
 and result screen. Both default to enabled, blank and once. Cancel resets only the selected game.
 Each screen has separate date inputs for range and rangeOnce. Only the selected
 option's dates are submitted.
-The public preview has no publication history. Only the authenticated editor
+The password-protected preview has no publication history. Only the production editor
 shows the last published text above each input when present, separately per
 game and screen. Draft edits and withdrawals do not change that text.
 The production configuration below targets the same routes and must replace
@@ -55,8 +55,13 @@ the preview when switching to authenticated operation.
 
 The separate Worker in `.cloudflare/control/` serves `/control` and
 `/control/*`. GitHub Pages does not deploy it. Before enabling the routes,
-configure a dedicated high-entropy ASCII `CONTROL_PASSWORD` Worker secret
-for HTTP Basic user `admin` over HTTPS. Never commit the password.
+configure separate `PASSWORD_VERIFIER` and `SESSION_SECRET` Worker secrets for
+each deployment. Use a fresh random salt and the Sounds verifier format
+(`100000:base64url-salt:base64url-PBKDF2-SHA256-32-byte-hash`), plus a separate
+random 32-byte signing key encoded as base64url. Never reuse Sounds credentials.
+Both Workers require password login for the editor and client script. The
+signed HTTPS-only HttpOnly session lasts eight hours and is scoped to /control.
+Logout clears the cookie. The production public notice feed remains readable.
 Each game's SQLite Durable Object stores drafts, publications and the last
 published text per screen. The public app endpoint remains Subway Master main only.
 

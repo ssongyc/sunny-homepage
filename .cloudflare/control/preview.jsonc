@@ -8,6 +8,9 @@
     { "pattern": "sunnyinnolab.com/control", "zone_name": "sunnyinnolab.com" },
     { "pattern": "sunnyinnolab.com/control/*", "zone_name": "sunnyinnolab.com" }
   ],
+  "ratelimits": [
+    { "name": "LOGIN_LIMITER", "namespace_id": "2026053103", "simple": { "limit": 5, "period": 60 } }
+  ],
   "rules": [
     { "type": "Text", "globs": ["**/*.html", "**/*.css", "**/preview-client.js"], "fallthrough": true }
   ]

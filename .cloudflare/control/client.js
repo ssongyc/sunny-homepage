@@ -1,4 +1,4 @@
-const form = document.querySelector('form');
+const form = document.querySelector('#notice-form');
 const fields = form.elements;
 const editor = document.querySelector('#editor');
 const statusLine = document.querySelector('output');

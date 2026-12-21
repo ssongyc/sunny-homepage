@@ -1,4 +1,4 @@
-const form = document.querySelector('form');
+const form = document.querySelector('#notice-form');
 const fields = form.elements;
 for (const button of form.querySelectorAll('button[type="submit"]')) button.disabled = true;
 fields.editor.disabled = false;

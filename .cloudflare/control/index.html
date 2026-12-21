@@ -8,7 +8,10 @@
     <script src="/control/client.js" defer></script>
   </head>
   <body>
-    <header><a href="/"><img src="/assets/brand/sunny-icon-96.png" width="34" height="34" alt="">Sunny Innovation Lab</a></header>
+    <header><div class="control-bar">
+      <a href="/"><img src="/assets/brand/sunny-icon-96.png" width="34" height="34" alt="">Sunny Innovation Lab</a>
+      <form method="post" action="/control/logout"><button type="submit">로그아웃</button></form>
+    </div></header>
     <main>
       <h1>Subway Master</h1>
       <div class="games" role="group" aria-label="게임" hidden>
@@ -16,7 +19,7 @@
         <button type="button" data-game="swish" aria-pressed="false">Swish</button>
         <button type="button" data-game="sus-in-the-garden" aria-pressed="false">Sus in the Garden</button>
       </div>
-      <form autocomplete="off">
+      <form id="notice-form" autocomplete="off" method="post">
         <fieldset id="editor" disabled>
           <p id="notice-status" role="status" hidden>공지가 없습니다.</p>
           <div class="row" role="group" aria-labelledby="version-label" data-preview hidden>

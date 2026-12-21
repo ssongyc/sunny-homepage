@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import page from './index.html';
-import styles from './styles.css';
+import { controlAccess } from './access.js';
 import client from './client.js';
 
 const empty = { enabled: true, message: '', mode: 'once', start: '', end: '' };
@@ -8,7 +8,7 @@ const headers = {
   'Cache-Control': 'private, no-store',
   'X-Robots-Tag': 'noindex, nofollow',
   'X-Content-Type-Options': 'nosniff',
-  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 };
 
 function reply(status, extra = {}) {
@@ -98,7 +98,6 @@ export class NoticeBoard extends DurableObject {
 const assets = new Map([
   ['/control', [page, 'text/html']],
   ['/control/', [page, 'text/html']],
-  ['/control/styles.css', [styles, 'text/css']],
   ['/control/client.js', [client, 'text/javascript']]
 ]);
 
@@ -112,16 +111,8 @@ export default {
     if (url.pathname === '/control/public/subway-master' && request.method === 'GET') {
       return Response.json({ notice: await env.NOTICES.getByName('subway-master').active() }, { headers });
     }
-    if (!env.CONTROL_PASSWORD) return reply(503);
-    const auth = request.headers.get('Authorization') || '';
-    const encoder = new TextEncoder();
-    const expected = encoder.encode('Basic ' + btoa('admin:' + env.CONTROL_PASSWORD));
-    const given = encoder.encode(auth);
-    if (given.length !== expected.length || !crypto.subtle.timingSafeEqual(given, expected)) {
-      const key = request.headers.get('CF-Connecting-IP') || 'local';
-      if (!(await env.LOGIN_LIMITER.limit({ key })).success) return reply(429);
-      return reply(401, { 'WWW-Authenticate': 'Basic realm="Sunny Innovation Lab"' });
-    }
+    const denied = await controlAccess(request, env);
+    if (denied) return denied;
     if (assets.has(url.pathname) && request.method === 'GET') {
       const [body, type] = assets.get(url.pathname);
       return new Response(body, { headers: { ...headers, 'Content-Type': type + '; charset=utf-8' } });

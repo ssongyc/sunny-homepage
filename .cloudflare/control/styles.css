@@ -6,6 +6,13 @@ body {
   accent-color: #be3928;
 }
 header { border-bottom: 1px solid #e2e5e8; }
+.control-bar { width: min(940px, 92%); margin: auto; display: flex; align-items: center; gap: 12px; }
+.control-bar a { flex: 1; }
+.control-bar button { white-space: nowrap; padding-inline: 12px; }
+.login { max-width: 400px; }
+.login input { width: 100%; padding: 12px; border: 1px solid #aeb7c0; border-radius: 6px; font: inherit; }
+.login input[aria-invalid="true"] { border: 2px solid #be3928; }
+.login button { width: 100%; margin-top: 18px; background: #be3928; color: white; }
 header a, main { width: min(940px, 92%); margin: auto; }
 header a {
   display: flex;
