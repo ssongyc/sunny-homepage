@@ -325,7 +325,8 @@ local fixtures only; it does not contact GA4, Drive, or a deployed Worker.
 * About mission copy starts with `Together, we learn, build, and create apps and games that make a difference.`
 * Apps and games are displayed in a 2-column desktop grid and 1-column mobile grid.
 * Triple Sum 2 is the first Games & Apps card, with two lossless WebP screenshots and App Store and Google Play links.
-* Subway Master is listed as a Casual Game app with App Store and Google Play links, positioned after Sky Peacemaker.
+* Games & Apps follows the order of shared titles on [Robert Song's homepage](https://ssongyc.github.io/#apps).
+* Subway Master is the second card, after Triple Sum 2, with App Store and Google Play links.
 * Subway Master, Watermelon Checker, and decibella 2 use lossless 360px/768px WebP variants through responsive `srcset` markup. Their original `subway-master.png`, `watermelon-checker.jpg`, and `decibella-2.png` files remain as compatibility fallbacks, and intrinsic dimensions are declared to stabilize layout.
 * LED POP is listed as an LED Banner app with App Store and Google Play links.
 * World Book Ranking has App Store, Google Play, and Website buttons. The Website button links to `https://worldbookranking.sunnyinnolab.com/` and uses the same styling as the store buttons.
