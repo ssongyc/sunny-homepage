@@ -35,6 +35,44 @@ manager or local build command. Open `index.html` in a browser for local layout
 preview; homepage publishing is handled by GitHub Pages. The separate protected
 Sounds backend below has its own isolated npm dependency and Worker deployment.
 
+## Game notices
+
+The UI-only preview uses `npx --yes wrangler@4 deploy --config preview.jsonc`
+from `.cloudflare/control/`. It serves the form without a database or API.
+The bottom actions are arranged in two rows: Save / Delete, then Start / Cancel.
+Start, Save and Delete are disabled in preview. Cancel resets the inputs.
+The preview keeps separate in-memory drafts for Subway Master, Swish and
+Sus in the Garden until reload. Each has a version selection (all by default),
+with independent enable switches, messages and schedules for the main page
+and result screen. Both default to enabled, blank and once. Cancel resets only the selected game.
+Each screen has separate date inputs for range and rangeOnce. Only the selected
+option's dates are submitted.
+The public preview has no publication history. Only the authenticated editor
+shows the last published text above each input when present, separately per
+game and screen. Draft edits and withdrawals do not change that text.
+The production configuration below targets the same routes and must replace
+the preview when switching to authenticated operation.
+
+The separate Worker in `.cloudflare/control/` serves `/control` and
+`/control/*`. GitHub Pages does not deploy it. Before enabling the routes,
+configure a dedicated high-entropy ASCII `CONTROL_PASSWORD` Worker secret
+for HTTP Basic user `admin` over HTTPS. Never commit the password.
+Each game's SQLite Durable Object stores drafts, publications and the last
+published text per screen. The public app endpoint remains Subway Master main only.
+
+* The status above Version reflects either screen's active publication for the
+  selected game on load and after each action. Drafts and out-of-range notices
+  do not count. The UI-only preview has no publications.
+* Defaults are enabled, empty text and once. Save never publishes new text. Start publishes
+  with a fresh ID. Saving disabled or blank text withdraws the publication.
+  Delete clears both screens including history for the selected game.
+  Cancel restores the last saved drafts.
+* Public GET `/control/public/subway-master` returns `{"notice":null}` or
+  a notice object under `notice` with id, enabled, message, mode, start and end.
+  Both `range` and `rangeOnce` use inclusive dates in Korea. Continuous lasts until replaced or withdrawn.
+  Render message as plain text. For `once` and `rangeOnce`, the consuming app must persist the ID per user and screen
+  after display and suppress repeats. App integration is separate.
+
 ## Password-Protected Sounds Library (deployed 2026-10-23)
 
 `/sounds` is a separate Cloudflare Worker, not a GitHub Pages password screen.

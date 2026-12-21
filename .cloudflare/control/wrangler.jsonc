@@ -1,0 +1,21 @@
+{
+  "name": "sunny-notice-control",
+  "main": "worker.js",
+  "compatibility_date": "2026-05-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "sunnyinnolab.com/control", "zone_name": "sunnyinnolab.com" },
+    { "pattern": "sunnyinnolab.com/control/*", "zone_name": "sunnyinnolab.com" }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "NOTICES", "class_name": "NoticeBoard" }]
+  },
+  "migrations": [{ "tag": "notice-v1", "new_sqlite_classes": ["NoticeBoard"] }],
+  "ratelimits": [
+    { "name": "LOGIN_LIMITER", "namespace_id": "2026053102", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html", "**/*.css", "**/client.js"], "fallthrough": true }
+  ]
+}

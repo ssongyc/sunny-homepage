@@ -1,0 +1,14 @@
+{
+  "name": "sunny-notice-control-preview",
+  "main": "preview.js",
+  "compatibility_date": "2026-05-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "sunnyinnolab.com/control", "zone_name": "sunnyinnolab.com" },
+    { "pattern": "sunnyinnolab.com/control/*", "zone_name": "sunnyinnolab.com" }
+  ],
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html", "**/*.css", "**/preview-client.js"], "fallthrough": true }
+  ]
+}
