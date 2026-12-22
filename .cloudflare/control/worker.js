@@ -72,6 +72,9 @@ function publicFeed(state, screen, version, latest) {
   }
   return {
     notice: item.messages,
+    maxFontSize: item.maxFontSize,
+    minFontSize: item.minFontSize,
+    bold: item.bold,
     refreshAfterMs,
     id: item.id,
     once: item.mode === "once" || item.mode === "rangeOnce",
@@ -79,6 +82,14 @@ function publicFeed(state, screen, version, latest) {
 }
 
 function readDraft(input, home, policy) {
+  const { minFontSize, maxFontSize } = input;
+  if (input.bold !== undefined && typeof input.bold !== "boolean") return null;
+  for (const size of [minFontSize, maxFontSize]) {
+    if (size !== undefined && (!Number.isInteger(size) || size < 1 || size > 100))
+      return null;
+  }
+  if (minFontSize !== undefined && maxFontSize !== undefined && minFontSize > maxFontSize)
+    return null;
   const messages = {};
   if (
     !input.messages ||
@@ -122,6 +133,9 @@ function readDraft(input, home, policy) {
     return null;
   return {
     messages,
+    maxFontSize,
+    minFontSize,
+    bold: input.bold,
     enabled,
     message,
     mode,

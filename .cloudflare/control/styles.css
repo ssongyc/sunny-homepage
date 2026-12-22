@@ -264,6 +264,29 @@ textarea:invalid + .notice-count {
   flex-wrap: wrap;
   margin-bottom: 18px;
 }
+.font-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 12px;
+}
+.font-range label {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.font-range input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.font-range input[type="number"] {
+  font: inherit;
+  width: 5em;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid #c8cfd6;
+  border-radius: 6px;
+}
 #content-mode {
   flex-basis: 100%;
 }

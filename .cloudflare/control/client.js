@@ -116,6 +116,9 @@ function createEditor(target, title) {
         id: "main",
         enabled: fields.enabled,
         message: fields.message,
+        maxFont: fields.mainMaxFont,
+        minFont: fields.mainMinFont,
+        bold: fields.mainBold,
         mode: fields.mode,
         range: [fields.start, fields.end],
         rangeOnce: [fields.onceStart, fields.onceEnd],
@@ -124,6 +127,9 @@ function createEditor(target, title) {
         id: "result",
         enabled: fields.resultEnabled,
         message: fields.result,
+        maxFont: fields.resultMaxFont,
+        minFont: fields.resultMinFont,
+        bold: fields.resultBold,
         mode: fields.resultMode,
         range: [fields.resultStart, fields.resultEnd],
         rangeOnce: [fields.resultOnceStart, fields.resultOnceEnd],
@@ -141,6 +147,9 @@ function createEditor(target, title) {
       const lines = section.id === "main" ? rules.mainLines : rules.resultLines;
       const enabled = section.enabled.value === "yes";
       section.message.disabled = !enabled;
+      section.maxFont.disabled = section.minFont.disabled = !enabled;
+      section.bold.disabled = !enabled;
+      section.minFont.max = section.maxFont.value || "100";
       for (const option of section.mode) option.disabled = !enabled;
       for (const [key, area] of Object.entries(translations[section.id])) {
         area.disabled = !enabled;
@@ -180,6 +189,9 @@ function createEditor(target, title) {
     const [start, end] = section[mode] ?? [];
     return {
       messages: localized(section),
+      maxFontSize: section.maxFont.value ? section.maxFont.valueAsNumber : undefined,
+      minFontSize: section.minFont.value ? section.minFont.valueAsNumber : undefined,
+      bold: section.bold.checked,
       enabled: section.enabled.value === "yes",
       mode,
       start: start?.value ?? "",
@@ -194,6 +206,9 @@ function createEditor(target, title) {
 
   function fillSection(section, draft) {
     fillContent(section, draft);
+    section.maxFont.value = draft.maxFontSize ?? section.maxFont.defaultValue;
+    section.minFont.value = draft.minFontSize ?? section.minFont.defaultValue;
+    section.bold.checked = draft.bold === true;
     section.enabled.value = draft.enabled ? "yes" : "no";
     section.mode.value = draft.mode;
     for (const mode of ["range", "rangeOnce"]) {

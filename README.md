@@ -84,6 +84,12 @@ Older Triple Sum 2 app versions can reject Home messages over 80 UTF-16
 units or two lines. Copying keeps the whole draft. Shorten over-limit
 fields before saving or publishing. Existing publications remain unchanged.
 For targeted publications enter the reference release as major.minor.patch.
+Each screen and version independently accepts optional integer font bounds
+from 1 to 100, even when messages are linked. The editor defaults to a
+maximum of 17 and a minimum of 11 when no values are saved. The active feed exposes
+`maxFontSize` and `minFontSize` alongside `notice` only when configured.
+The optional boolean `bold` is independent per screen and version and defaults
+to unchecked in the editor. Rendering these settings requires app support.
 Latest matches exactly and previous matches strictly older versions.
 Range dates include both days in Korea. Once and rangeOnce are per device and
 screen. Missing translations are not displayed.
