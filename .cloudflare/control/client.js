@@ -1,74 +1,96 @@
-const template = document.querySelector('#notice-form');
-const versionOptions = document.querySelector('#version-options');
-const latest = document.querySelector('#latest');
-const columns = document.querySelector('#columns');
-const statusLine = document.querySelector('output');
-const games = document.querySelector('.games');
+const template = document.querySelector("#notice-form");
+const versionOptions = document.querySelector("#version-options");
+const latest = document.querySelector("#latest");
+const columns = document.querySelector("#columns");
+const statusLine = document.querySelector("output");
+const games = document.querySelector(".games");
 function gameAtLocation() {
-  return Array.from(games.children).find(game => game.dataset.path === location.pathname) ?? games.firstElementChild;
+  return (
+    Array.from(games.children).find(
+      (game) => game.dataset.path === location.pathname,
+    ) ?? games.firstElementChild
+  );
 }
 
 let selected = gameAtLocation();
-for (const game of games.children) game.setAttribute('aria-pressed', String(game === selected));
-document.title = selected.textContent + ' | Sunny Innovation Lab';
+for (const game of games.children)
+  game.setAttribute("aria-pressed", String(game === selected));
+document.title = selected.textContent + " | Sunny Innovation Lab";
 const drafts = new Map();
 games.hidden = false;
 columns.before(versionOptions);
 columns.after(statusLine);
 versionOptions.hidden = false;
 latest.required = true;
-document.querySelector('h1').hidden = true;
+document.querySelector("h1").hidden = true;
 let saved;
-const languages = { ko: '한국어', en: 'English', ja: '日本語', zhHans: '简体中文',
-  zhHant: '繁體中文', fr: 'Français', es: 'Español', de: 'Deutsch' };
+const languages = {
+  ko: "한국어",
+  en: "English",
+  ja: "日本語",
+  zhHans: "简体中文",
+  zhHant: "繁體中文",
+  fr: "Français",
+  es: "Español",
+  de: "Deutsch",
+};
 
 function createEditor(target, title) {
   const form = template.cloneNode(true);
-  form.id = target + '-form';
+  form.id = target + "-form";
   const fields = form.elements;
-  const editor = form.querySelector('fieldset');
-  const publish = form.querySelector('#publish');
-  const cancel = form.querySelector('#cancel');
-  const noticeStatus = form.querySelector('#notice-status');
-  const heading = document.createElement('h2');
+  const editor = form.querySelector("fieldset");
+  const publish = form.querySelector("#publish");
+  const cancel = form.querySelector("#cancel");
+  const noticeStatus = form.querySelector("#notice-status");
+  const heading = document.createElement("h2");
   heading.textContent = title;
-  editor.querySelector('legend').textContent = title;
-  editor.querySelector('legend').after(heading);
-  form.setAttribute('aria-label', title);
-  for (const element of form.querySelectorAll('[id]')) element.id = target + '-' + element.id;
-  for (const attr of ['for', 'aria-labelledby']) {
-    for (const element of form.querySelectorAll('[' + attr + ']')) {
-      element.setAttribute(attr, element.getAttribute(attr).split(' ').map(id => target + '-' + id).join(' '));
+  editor.querySelector("legend").textContent = title;
+  editor.querySelector("legend").after(heading);
+  form.setAttribute("aria-label", title);
+  for (const element of form.querySelectorAll("[id]"))
+    element.id = target + "-" + element.id;
+  for (const attr of ["for", "aria-labelledby"]) {
+    for (const element of form.querySelectorAll("[" + attr + "]")) {
+      element.setAttribute(
+        attr,
+        element
+          .getAttribute(attr)
+          .split(" ")
+          .map((id) => target + "-" + id)
+          .join(" "),
+      );
     }
   }
-  for (const row of form.querySelectorAll('[data-preview]')) row.hidden = false;
+  for (const row of form.querySelectorAll("[data-preview]")) row.hidden = false;
   columns.append(form);
   let build;
   const translations = {};
   for (const section of sections()) {
     section.message.hidden = true;
     section.message.readOnly = true;
-    const group = document.createElement('div');
+    const group = document.createElement("div");
     section.message.after(group);
     translations[section.id] = {};
     for (const [key, name] of Object.entries(languages)) {
-      const label = document.createElement('label');
-      const area = document.createElement('textarea');
-      const counter = document.createElement('small');
-      counter.className = 'notice-count';
-      counter.id = [target, section.id, key, 'count'].join('-');
-      area.setAttribute('aria-label', name);
-      area.setAttribute('aria-describedby', counter.id);
+      const label = document.createElement("label");
+      const area = document.createElement("textarea");
+      const counter = document.createElement("small");
+      counter.className = "notice-count";
+      counter.id = [target, section.id, key, "count"].join("-");
+      area.setAttribute("aria-label", name);
+      area.setAttribute("aria-describedby", counter.id);
       label.append(name, area, counter);
       group.append(label);
       translations[section.id][key] = area;
     }
-    if (section.id === 'result') {
-      const copy = document.createElement('button');
-      copy.type = 'button';
-      copy.textContent = '메인 문구 8개를 결과창으로 복사';
+    if (section.id === "result") {
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.textContent = "메인 문구 8개를 결과창으로 복사";
       copy.onclick = () => {
-        for (const key of Object.keys(languages)) translations.result[key].value = translations.main[key].value;
+        for (const key of Object.keys(languages))
+          translations.result[key].value = translations.main[key].value;
         renderOptions();
       };
       group.prepend(copy);
@@ -76,44 +98,69 @@ function createEditor(target, title) {
   }
 
   function localized(section) {
-    return Object.fromEntries(Object.entries(translations[section.id]).map(([key, area]) => [key, area.value]));
+    return Object.fromEntries(
+      Object.entries(translations[section.id]).map(([key, area]) => [
+        key,
+        area.value,
+      ]),
+    );
   }
 
   function sections() {
     return [
-      { id: 'main', enabled: fields.enabled, message: fields.message, mode: fields.mode,
-        range: [fields.start, fields.end], rangeOnce: [fields.onceStart, fields.onceEnd] },
-      { id: 'result', enabled: fields.resultEnabled, message: fields.result, mode: fields.resultMode,
-        range: [fields.resultStart, fields.resultEnd], rangeOnce: [fields.resultOnceStart, fields.resultOnceEnd] }
+      {
+        id: "main",
+        enabled: fields.enabled,
+        message: fields.message,
+        mode: fields.mode,
+        range: [fields.start, fields.end],
+        rangeOnce: [fields.onceStart, fields.onceEnd],
+      },
+      {
+        id: "result",
+        enabled: fields.resultEnabled,
+        message: fields.result,
+        mode: fields.resultMode,
+        range: [fields.resultStart, fields.resultEnd],
+        rangeOnce: [fields.resultOnceStart, fields.resultOnceEnd],
+      },
     ];
   }
 
   function renderOptions() {
     publish.disabled = true;
-    const rules = noticePolicies[selected.dataset.game] ?? noticePolicies.default;
+    const rules =
+      noticePolicies[selected.dataset.game] ?? noticePolicies.default;
     for (const section of sections()) {
-      const lines = section.id === 'main' ? rules.mainLines : rules.resultLines;
+      const lines = section.id === "main" ? rules.mainLines : rules.resultLines;
       for (const [key, area] of Object.entries(translations[section.id])) {
         const counter = area.nextElementSibling;
         const policy = rules.limits[key];
         const max = policy[section.id];
-        const count = Array.from(area.value.normalize('NFC').replace('{update}', policy.update)).length;
+        const count = Array.from(
+          area.value.normalize("NFC").replace("{update}", policy.update),
+        ).length;
         area.rows = lines;
-        area.placeholder = '최대 ' + max + '자 · ' + lines + '줄';
-        const error = count > max ? max + '자 이내로 입력해 주세요.'
-          : area.value.split('\n').length > lines ? lines + '줄까지 입력할 수 있습니다.'
-          : area.value.split('{update}').length > 2 ? '{update}는 한 번만 입력할 수 있습니다.' : '';
-        counter.textContent = count + ' / ' + max;
+        area.placeholder = "최대 " + max + "자 · " + lines + "줄";
+        const error =
+          count > max
+            ? max + "자 이내로 입력해 주세요."
+            : area.value.split("\n").length > lines
+              ? lines + "줄까지 입력할 수 있습니다."
+              : area.value.split("{update}").length > 2
+                ? "{update}는 한 번만 입력할 수 있습니다."
+                : "";
+        counter.textContent = count + " / " + max;
         area.setCustomValidity(error);
       }
-      const text = Object.values(localized(section)).join('');
-      const available = section.enabled.value === 'yes' && text.trim();
+      const text = Object.values(localized(section)).join("");
+      const available = section.enabled.value === "yes" && text.trim();
       if (available) publish.disabled = false;
-      for (const mode of ['range', 'rangeOnce']) {
+      for (const mode of ["range", "rangeOnce"]) {
         const [start, end] = section[mode];
         start.disabled = end.disabled = section.mode.value !== mode;
         start.required = end.required = Boolean(available);
-        end.min = available ? start.value : '';
+        end.min = available ? start.value : "";
       }
     }
   }
@@ -121,33 +168,43 @@ function createEditor(target, title) {
   function readSection(section) {
     const mode = section.mode.value;
     const [start, end] = section[mode] ?? [];
-    return { messages: localized(section), enabled: section.enabled.value === 'yes',
-      mode, start: start?.value ?? '', end: end?.value ?? '' };
+    return {
+      messages: localized(section),
+      enabled: section.enabled.value === "yes",
+      mode,
+      start: start?.value ?? "",
+      end: end?.value ?? "",
+    };
   }
 
   let publication;
   function restore(local) {
     form.reset();
     for (const section of sections()) {
-      const slot = section.id === 'main' ? build : build.result;
+      const slot = section.id === "main" ? build : build.result;
       // Keep untagged drafts available for manual copying without guessing a language.
-      section.message.value = slot?.legacyDraft ?? (!slot?.draft?.messages ? slot?.draft?.message ?? '' : '');
+      section.message.value =
+        slot?.legacyDraft ??
+        (!slot?.draft?.messages ? (slot?.draft?.message ?? "") : "");
       section.message.hidden = !section.message.value;
       const draft = local?.[section.id] ?? slot?.draft;
       if (draft) {
-        section.enabled.value = draft.enabled ? 'yes' : 'no';
-        for (const [key, area] of Object.entries(translations[section.id])) area.value = draft.messages?.[key] ?? '';
+        section.enabled.value = draft.enabled ? "yes" : "no";
+        for (const [key, area] of Object.entries(translations[section.id]))
+          area.value = draft.messages?.[key] ?? "";
         section.mode.value = draft.mode;
-        if (draft.mode === 'range' || draft.mode === 'rangeOnce') {
+        if (draft.mode === "range" || draft.mode === "rangeOnce") {
           const [start, end] = section[draft.mode];
           start.value = draft.start;
           end.value = draft.end;
         }
       }
-      const previous = form.querySelector('#' + target + '-' + section.id + '-previous');
-      const live = section.id === 'main' ? publication : publication.result;
-      const text = live.published?.message ?? slot?.lastMessage ?? '';
-      previous.querySelector('p').textContent = text;
+      const previous = form.querySelector(
+        "#" + target + "-" + section.id + "-previous",
+      );
+      const live = section.id === "main" ? publication : publication.result;
+      const text = live.published?.message ?? slot?.lastMessage ?? "";
+      previous.querySelector("p").textContent = text;
       previous.hidden = !text.trim();
     }
     renderOptions();
@@ -158,69 +215,97 @@ function createEditor(target, title) {
     return { main: readSection(main), result: readSection(result) };
   }
 
-  form.addEventListener('input', () => {
-    statusLine.value = '';
+  form.addEventListener("input", () => {
+    statusLine.value = "";
     renderOptions();
   });
-  cancel.addEventListener('click', () => {
-    statusLine.value = '';
+  cancel.addEventListener("click", () => {
+    statusLine.value = "";
     restore();
   });
-  form.addEventListener('submit', event => {
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (editor.disabled || !event.submitter) return;
     const action = event.submitter.value;
-    if (action !== 'delete' && !latest.reportValidity()) return;
+    if (action !== "delete" && !latest.reportValidity()) return;
     sync(target, action, event.submitter.textContent);
   });
-  return { editor, read, reset() {
-    form.reset();
-    noticeStatus.hidden = true;
-    for (const previous of form.querySelectorAll('.previous')) previous.hidden = true;
-  }, load(data, local, live) {
-    build = data;
-    publication = live;
-    noticeStatus.textContent = live.active ? '공지 중 입니다.' : '공지가 없습니다.';
-    noticeStatus.hidden = false;
-    restore(local);
-  } };
+  return {
+    editor,
+    read,
+    reset() {
+      form.reset();
+      noticeStatus.hidden = true;
+      for (const previous of form.querySelectorAll(".previous"))
+        previous.hidden = true;
+    },
+    load(data, local, live) {
+      build = data;
+      publication = live;
+      noticeStatus.textContent = live.active
+        ? "공지 중 입니다."
+        : "공지가 없습니다.";
+      noticeStatus.hidden = false;
+      restore(local);
+    },
+  };
 }
 
 const editors = {
-  latest: createEditor('latest', '최신 버전'),
-  previous: createEditor('previous', '이전 버전들')
+  latest: createEditor("latest", "최신 버전"),
+  previous: createEditor("previous", "이전 버전들"),
 };
 template.remove();
 
 function snapshot() {
-  return { latest: latest.value,
-    builds: Object.fromEntries(Object.entries(editors).map(([key, panel]) => [key, panel.read()])) };
+  return {
+    latest: latest.value,
+    builds: Object.fromEntries(
+      Object.entries(editors).map(([key, panel]) => [key, panel.read()]),
+    ),
+  };
 }
 
 async function sync(target, action, label) {
   const local = action ? snapshot() : drafts.get(selected);
   const draft = local?.builds[target];
-  const options = action ? {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action, revision: saved.revision, latest: latest.value,
-      version: target, ...draft.main, result: draft.result })
-  } : {};
+  const options = action
+    ? {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action,
+          revision: saved.revision,
+          latest: latest.value,
+          version: target,
+          ...draft.main,
+          result: draft.result,
+        }),
+      }
+    : {};
   for (const panel of Object.values(editors)) panel.editor.disabled = true;
   latest.disabled = true;
   for (const game of games.children) game.disabled = true;
-  statusLine.value = '';
+  statusLine.value = "";
   try {
-    const response = await fetch('/control/api/' + selected.dataset.game, options);
-    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const response = await fetch(
+      "/control/api/" + selected.dataset.game,
+      options,
+    );
+    if (!response.ok) throw new Error("HTTP " + response.status);
     saved = await response.json();
     latest.value = local?.latest ?? saved.latest;
     for (const [key, panel] of Object.entries(editors)) {
-      const live = saved.audience === 'all' ? saved.builds.all : saved.builds[key];
-      panel.load(saved.builds[key], key === target ? null : local?.builds[key], live);
+      const live =
+        saved.audience === "all" ? saved.builds.all : saved.builds[key];
+      panel.load(
+        saved.builds[key],
+        key === target ? null : local?.builds[key],
+        live,
+      );
     }
     drafts.delete(selected);
-    if (label) statusLine.value = label + ' ✓';
+    if (label) statusLine.value = label + " ✓";
   } catch (error) {
     statusLine.value = error.message;
   } finally {
@@ -234,24 +319,25 @@ async function sync(target, action, label) {
 function selectGame(game) {
   if (selected === game && saved) return;
   if (saved) drafts.set(selected, snapshot());
-  selected.setAttribute('aria-pressed', 'false');
+  selected.setAttribute("aria-pressed", "false");
   selected = game;
-  selected.setAttribute('aria-pressed', 'true');
-  document.title = game.textContent + ' | Sunny Innovation Lab';
+  selected.setAttribute("aria-pressed", "true");
+  document.title = game.textContent + " | Sunny Innovation Lab";
   saved = null;
-  latest.value = '';
+  latest.value = "";
   for (const panel of Object.values(editors)) panel.reset();
   sync();
 }
 
 for (const game of games.children) {
-  game.addEventListener('click', () => {
-    if (location.pathname !== game.dataset.path) history.pushState(null, '', game.dataset.path);
+  game.addEventListener("click", () => {
+    if (location.pathname !== game.dataset.path)
+      history.pushState(null, "", game.dataset.path);
     selectGame(game);
   });
 }
 
-window.addEventListener('popstate', () => {
+window.addEventListener("popstate", () => {
   const game = gameAtLocation();
   if (game !== selected && !game.disabled) selectGame(game);
 });

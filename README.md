@@ -846,6 +846,20 @@ repository does not configure ad units or Auto ads.
 
 ## Maintenance Review
 
+The formatting pass after the Triple Sum 2 notice changes covered the homepage,
+Meowscape page, Control and Sounds sources and both contract suites. Prettier
+3.6.2, ESLint, HTML validation, Stylelint and all four Node tests passed.
+The five HTML files preserve the uppercase DOCTYPE required by HTML Validate.
+Only the declaration is excluded from automatic formatting.
+
+```powershell
+npx --yes prettier@3.6.2 --check ".cloudflare/control/*.{js,css,html}" ".cloudflare/sounds/*.{js,css,html}" analytics.js index.html styles.css meowscape/index.html .checks/contracts.test.mjs .checks/notices.test.mjs
+```
+
+GitHub Pages serves the static files from `main`. Changes to the two Worker
+directories require separate deployments from their respective directories
+using `wrangler.jsonc`. The control preview configuration is not used in production.
+
 On 2026-12-14, all 30 tracked non-artifact images had references and all six
 Sounds API routes had client call sites. ESLint, HTML validation, Stylelint
 and all three local contract tests passed. There is no project Prettier

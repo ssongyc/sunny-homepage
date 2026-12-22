@@ -1,3 +1,4 @@
+<!-- prettier-ignore -->
 <!DOCTYPE html>
 <html lang="ko">
   <head>
@@ -8,17 +9,56 @@
     <script src="/control/client.js" defer></script>
   </head>
   <body>
-    <header><div class="control-bar">
-      <a href="/"><img src="/assets/brand/sunny-icon-96.png" width="34" height="34" alt="" />Sunny Innovation Lab</a>
-      <form method="post" action="/control/logout"><button type="submit">로그아웃</button></form>
-    </div></header>
+    <header>
+      <div class="control-bar">
+        <a href="/"
+          ><img
+            src="/assets/brand/sunny-icon-96.png"
+            width="34"
+            height="34"
+            alt=""
+          />Sunny Innovation Lab</a
+        >
+        <form method="post" action="/control/logout">
+          <button type="submit">로그아웃</button>
+        </form>
+      </div>
+    </header>
     <main class="dashboard">
       <h1>Subway Master</h1>
       <div class="games" role="group" aria-label="게임" hidden>
-        <button type="button" data-game="subway-master" data-path="/control/subwaymaster" aria-pressed="true">Subway Master</button>
-        <button type="button" data-game="swish" data-path="/control/swish" aria-pressed="false">Swish</button>
-        <button type="button" data-game="sus-in-the-garden" data-path="/control/susinthegarden" aria-pressed="false">Sus in the Garden</button>
-        <button type="button" data-game="triple-sum-2" data-path="/control/triplesum" aria-pressed="false">Triple Sum 2</button>
+        <button
+          type="button"
+          data-game="subway-master"
+          data-path="/control/subwaymaster"
+          aria-pressed="true"
+        >
+          Subway Master
+        </button>
+        <button
+          type="button"
+          data-game="swish"
+          data-path="/control/swish"
+          aria-pressed="false"
+        >
+          Swish
+        </button>
+        <button
+          type="button"
+          data-game="sus-in-the-garden"
+          data-path="/control/susinthegarden"
+          aria-pressed="false"
+        >
+          Sus in the Garden
+        </button>
+        <button
+          type="button"
+          data-game="triple-sum-2"
+          data-path="/control/triplesum"
+          aria-pressed="false"
+        >
+          Triple Sum 2
+        </button>
       </div>
       <div id="columns"></div>
       <form id="notice-form" autocomplete="off" method="post">
@@ -26,77 +66,243 @@
           <legend hidden>Subway Master</legend>
           <p id="notice-status" role="status" hidden>공지가 없습니다.</p>
           <div id="version-options" hidden>
-            <div class="row"><label for="latest">최신 버전 기준</label>
-              <input type="text" id="latest" name="latest" placeholder="1.1.18" pattern="(0|[1-9][0-9]{0,5})[.](0|[1-9][0-9]{0,5})[.](0|[1-9][0-9]{0,5})" maxlength="20" />
+            <div class="row">
+              <label for="latest">최신 버전 기준</label>
+              <input
+                type="text"
+                id="latest"
+                name="latest"
+                placeholder="1.1.18"
+                pattern="(0|[1-9][0-9]{0,5})[.](0|[1-9][0-9]{0,5})[.](0|[1-9][0-9]{0,5})"
+                maxlength="20"
+              />
             </div>
-            <p>한국 시간 기준 · 입력한 언어만 표시 · 스토어 링크는 {update}로 입력</p>
+            <p>
+              한국 시간 기준 · 입력한 언어만 표시 · 스토어 링크는 {update}로
+              입력
+            </p>
           </div>
           <div class="row" role="group" aria-labelledby="main-label">
             <strong id="main-label">메인 페이지 공지</strong>
             <div class="choices">
-              <label><input type="radio" name="enabled" value="yes" checked />있음</label>
-              <label><input type="radio" name="enabled" value="no" />없음</label>
+              <label
+                ><input
+                  type="radio"
+                  name="enabled"
+                  value="yes"
+                  checked
+                />있음</label
+              >
+              <label
+                ><input type="radio" name="enabled" value="no" />없음</label
+              >
             </div>
           </div>
           <div class="row">
             <label for="message">메인 페이지 공지 사항</label>
             <div>
-              <div class="previous" id="main-previous" hidden><strong>이전 공지</strong><p></p></div>
-              <textarea id="message" name="message" rows="5" maxlength="4000"></textarea>
+              <div class="previous" id="main-previous" hidden>
+                <strong>이전 공지</strong>
+                <p></p>
+              </div>
+              <textarea
+                id="message"
+                name="message"
+                rows="5"
+                maxlength="4000"
+              ></textarea>
             </div>
           </div>
           <div class="row" role="group" aria-labelledby="main-label period">
             <strong id="period">언제부터 언제까지 게시</strong>
             <div>
               <div class="dates">
-                <label><input type="radio" name="mode" value="range" />기간 지정</label>
-                <label><input type="date" name="start" aria-label="시작일" max="9999-12-31" required disabled />부터</label>
-                <label><input type="date" name="end" aria-label="종료일" max="9999-12-31" required disabled />까지</label>
+                <label
+                  ><input type="radio" name="mode" value="range" />기간
+                  지정</label
+                >
+                <label
+                  ><input
+                    type="date"
+                    name="start"
+                    aria-label="시작일"
+                    max="9999-12-31"
+                    required
+                    disabled
+                  />부터</label
+                >
+                <label
+                  ><input
+                    type="date"
+                    name="end"
+                    aria-label="종료일"
+                    max="9999-12-31"
+                    required
+                    disabled
+                  />까지</label
+                >
               </div>
               <div class="dates">
-                <label><input type="radio" name="mode" value="rangeOnce" />기간 지정 + 한 번 보고 나면 더 이상 안 보여줌</label>
-                <label><input type="date" name="onceStart" aria-label="메인 페이지 1회 공지 시작일" max="9999-12-31" required disabled />부터</label>
-                <label><input type="date" name="onceEnd" aria-label="메인 페이지 1회 공지 종료일" max="9999-12-31" required disabled />까지</label>
+                <label
+                  ><input type="radio" name="mode" value="rangeOnce" />기간 지정
+                  + 한 번 보고 나면 더 이상 안 보여줌</label
+                >
+                <label
+                  ><input
+                    type="date"
+                    name="onceStart"
+                    aria-label="메인 페이지 1회 공지 시작일"
+                    max="9999-12-31"
+                    required
+                    disabled
+                  />부터</label
+                >
+                <label
+                  ><input
+                    type="date"
+                    name="onceEnd"
+                    aria-label="메인 페이지 1회 공지 종료일"
+                    max="9999-12-31"
+                    required
+                    disabled
+                  />까지</label
+                >
               </div>
-              <label><input type="radio" name="mode" value="once" checked />한번 보여주고 나면 더 이상 안 보여줌</label>
-              <label><input type="radio" name="mode" value="continuous" />다음 공지까지 계속 보여줌</label>
+              <label
+                ><input type="radio" name="mode" value="once" checked />한번
+                보여주고 나면 더 이상 안 보여줌</label
+              >
+              <label
+                ><input type="radio" name="mode" value="continuous" />다음
+                공지까지 계속 보여줌</label
+              >
             </div>
           </div>
-          <div class="row" role="group" aria-labelledby="result-label" data-preview hidden>
+          <div
+            class="row"
+            role="group"
+            aria-labelledby="result-label"
+            data-preview
+            hidden
+          >
             <strong id="result-label">결과창 공지</strong>
             <div class="choices">
-              <label><input type="radio" name="resultEnabled" value="yes" checked />있음</label>
-              <label><input type="radio" name="resultEnabled" value="no" />없음</label>
+              <label
+                ><input
+                  type="radio"
+                  name="resultEnabled"
+                  value="yes"
+                  checked
+                />있음</label
+              >
+              <label
+                ><input
+                  type="radio"
+                  name="resultEnabled"
+                  value="no"
+                />없음</label
+              >
             </div>
           </div>
           <div class="row" data-preview hidden>
             <label for="result">결과창 공지 사항</label>
             <div>
-              <div class="previous" id="result-previous" hidden><strong>이전 공지</strong><p></p></div>
-              <textarea id="result" name="result" rows="5" maxlength="4000"></textarea>
+              <div class="previous" id="result-previous" hidden>
+                <strong>이전 공지</strong>
+                <p></p>
+              </div>
+              <textarea
+                id="result"
+                name="result"
+                rows="5"
+                maxlength="4000"
+              ></textarea>
             </div>
           </div>
-          <div class="row" role="group" aria-labelledby="result-label result-period" data-preview hidden>
+          <div
+            class="row"
+            role="group"
+            aria-labelledby="result-label result-period"
+            data-preview
+            hidden
+          >
             <strong id="result-period">언제부터 언제까지 게시</strong>
             <div>
               <div class="dates">
-                <label><input type="radio" name="resultMode" value="range" />기간 지정</label>
-                <label><input type="date" name="resultStart" aria-label="결과창 시작일" max="9999-12-31" required disabled />부터</label>
-                <label><input type="date" name="resultEnd" aria-label="결과창 종료일" max="9999-12-31" required disabled />까지</label>
+                <label
+                  ><input type="radio" name="resultMode" value="range" />기간
+                  지정</label
+                >
+                <label
+                  ><input
+                    type="date"
+                    name="resultStart"
+                    aria-label="결과창 시작일"
+                    max="9999-12-31"
+                    required
+                    disabled
+                  />부터</label
+                >
+                <label
+                  ><input
+                    type="date"
+                    name="resultEnd"
+                    aria-label="결과창 종료일"
+                    max="9999-12-31"
+                    required
+                    disabled
+                  />까지</label
+                >
               </div>
               <div class="dates">
-                <label><input type="radio" name="resultMode" value="rangeOnce" />기간 지정 + 한 번 보고 나면 더 이상 안 보여줌</label>
-                <label><input type="date" name="resultOnceStart" aria-label="결과창 1회 공지 시작일" max="9999-12-31" required disabled />부터</label>
-                <label><input type="date" name="resultOnceEnd" aria-label="결과창 1회 공지 종료일" max="9999-12-31" required disabled />까지</label>
+                <label
+                  ><input
+                    type="radio"
+                    name="resultMode"
+                    value="rangeOnce"
+                  />기간 지정 + 한 번 보고 나면 더 이상 안 보여줌</label
+                >
+                <label
+                  ><input
+                    type="date"
+                    name="resultOnceStart"
+                    aria-label="결과창 1회 공지 시작일"
+                    max="9999-12-31"
+                    required
+                    disabled
+                  />부터</label
+                >
+                <label
+                  ><input
+                    type="date"
+                    name="resultOnceEnd"
+                    aria-label="결과창 1회 공지 종료일"
+                    max="9999-12-31"
+                    required
+                    disabled
+                  />까지</label
+                >
               </div>
-              <label><input type="radio" name="resultMode" value="once" checked />한번 보여주고 나면 더 이상 안 보여줌</label>
-              <label><input type="radio" name="resultMode" value="continuous" />다음 공지까지 계속 보여줌</label>
+              <label
+                ><input
+                  type="radio"
+                  name="resultMode"
+                  value="once"
+                  checked
+                />한번 보여주고 나면 더 이상 안 보여줌</label
+              >
+              <label
+                ><input type="radio" name="resultMode" value="continuous" />다음
+                공지까지 계속 보여줌</label
+              >
             </div>
           </div>
           <div class="actions">
             <button type="submit" value="save">저장</button>
             <button type="submit" value="delete" formnovalidate>삭제</button>
-            <button type="submit" value="start" id="publish" disabled>공지 시작</button>
+            <button type="submit" value="start" id="publish" disabled>
+              공지 시작
+            </button>
             <button type="button" id="cancel">공지 취소</button>
           </div>
         </fieldset>
