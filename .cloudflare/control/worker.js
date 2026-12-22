@@ -33,10 +33,10 @@ function matchesVersion(target, latest, version) {
   return target === 'previous' && diff.find(n => n !== 0) < 0;
 }
 
-function publicFeed(state, screen, version) {
+function publicFeed(state, screen, version, latest) {
   const item = (screen === 'home' ? state : state.result)?.published;
   const none = { notice: null, refreshAfterMs: null };
-  if (!item?.enabled || !item.messages || !matchesVersion(item.version, item.latest, version)) return none;
+  if (!item?.enabled || !item.messages || !matchesVersion(item.version, latest, version)) return none;
   let refreshAfterMs = null;
   if (item.mode === 'range' || item.mode === 'rangeOnce') {
     const now = Date.now();
@@ -82,10 +82,41 @@ function koreaDay() {
   return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 }
 
+const targets = ['latest', 'previous', 'all'];
+
+// The last saved draft and the live notice can target different builds.
+function splitBoard(old) {
+  if (old.builds) return old;
+  const builds = Object.fromEntries(targets.map(target => [target, {
+    draft: empty, published: null, result: { draft: empty, published: null }
+  }]));
+  const board = { builds, revision: old.revision, latest: old.latest ?? '', liveLatest: '', audience: 'split' };
+  for (const key of ['home', 'result']) {
+    const source = key === 'home' ? old : old.result;
+    if (!source) continue;
+    const slot = target => key === 'home' ? builds[target] : builds[target].result;
+    const draft = slot(old.version ?? 'all');
+    draft.draft = source.draft;
+    draft.legacyDraft = source.legacyDraft;
+    const item = source.published;
+    const live = item ? slot(item.version) : draft;
+    live.lastMessage = source.lastMessage;
+    if (item) {
+      live.published = item;
+      board.audience = item.version === 'all' ? 'all' : 'split';
+      board.liveLatest = item.latest ?? '';
+    }
+  }
+  if (!board.latest) board.latest = board.liveLatest;
+  return board;
+}
+
 function adminResponse(state) {
   const today = koreaDay();
-  const active = [state.published, state.result?.published].some(notice => currentNotice(notice, today));
-  return Response.json({ ...state, active }, { headers });
+  for (const build of Object.values(state.builds)) {
+    build.active = [build.published, build.result.published].some(notice => currentNotice(notice, today));
+  }
+  return Response.json(state, { headers });
 }
 
 export class NoticeBoard extends DurableObject {
@@ -98,24 +129,25 @@ export class NoticeBoard extends DurableObject {
   // Synchronous reads and writes keep revision checks atomic across admin tabs.
   current() {
     const [row] = this.sql.exec('SELECT state FROM board WHERE id = 1').toArray();
-    return row ? JSON.parse(row.state) : { revision: 0, draft: empty, published: null };
+    return splitBoard(row ? JSON.parse(row.state) : { revision: 0, draft: empty });
   }
 
   feed(screen, version) {
-    return publicFeed(this.current(), screen, version);
+    const board = this.current();
+    const target = board.audience === 'all' ? 'all' : version === board.liveLatest ? 'latest' : 'previous';
+    return publicFeed(board.builds[target], screen, version, board.liveLatest);
   }
 
   update(input) {
-    const state = this.current();
-    if (input.revision !== state.revision) return { status: 409 };
+    const board = this.current();
+    if (input.revision !== board.revision) return { status: 409 };
     const deleting = input.action === 'delete';
-    const version = deleting ? 'all' : input.version;
-    if (!['all', 'latest', 'previous'].includes(version)) return { status: 400 };
-    if (version !== 'all' &&
+    const version = input.version;
+    if (!targets.includes(version)) return { status: 400 };
+    const state = board.builds[version];
+    if (!deleting && version !== 'all' &&
         (typeof input.latest !== 'string' || !versionPattern.test(input.latest))) return { status: 400 };
-    state.latest = deleting ? '' : input.latest;
-    state.version = version;
-    state.result ??= { draft: empty, published: null };
+    if (!deleting && version !== 'all') board.latest = input.latest;
     for (const [slot, data] of [[state, input], [state.result, input.result]]) {
       const draft = deleting ? empty : readDraft(data ?? {}, slot === state);
       if (!draft) return { status: 400 };
@@ -127,14 +159,24 @@ export class NoticeBoard extends DurableObject {
       if (!draft.enabled || !draft.message) {
         slot.published = null;
       } else if (input.action === 'start') {
-        slot.published = { ...draft, version, latest: state.latest, id: crypto.randomUUID() };
+        slot.published = { ...draft, version, id: crypto.randomUUID() };
         slot.lastMessage = draft.message;
       }
       slot.draft = draft;
     }
-    state.revision++;
-    this.sql.exec('INSERT OR REPLACE INTO board VALUES (1, ?)', JSON.stringify(state));
-    return { state };
+    if (input.action === 'start') {
+      if (!state.published && !state.result.published) return { status: 400 };
+      board.audience = version === 'all' ? 'all' : 'split';
+      if (version !== 'all') board.liveLatest = board.latest;
+      // An all-version publication replaces both audiences, and vice versa.
+      for (const target of version === 'all' ? ['latest', 'previous'] : ['all']) {
+        board.builds[target].published = null;
+        board.builds[target].result.published = null;
+      }
+    }
+    board.revision++;
+    this.sql.exec('INSERT OR REPLACE INTO board VALUES (1, ?)', JSON.stringify(board));
+    return { state: board };
   }
 }
 

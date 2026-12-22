@@ -44,10 +44,17 @@ rate limiter and the SQLite NoticeBoard binding. GitHub Pages does not deploy
 this Worker. preview.jsonc is isolated and has no public routes.
 
 Admin login uses an eight-hour signed, HTTPS-only HttpOnly cookie scoped to
-/control. Drafts and revisions are isolated by game. Save stores drafts,
+/control. Drafts and publications are isolated by game and build group.
+The left editor targets the exact latest release and the right editor targets
+strictly older releases. They stack on narrow screens. A game shares one revision
+and release boundary. Only Start applies a changed boundary to both live groups.
+Each side keeps its own messages, schedules, publication IDs and history.
+Starting an all-version notice replaces both targeted publications; starting
+a targeted notice replaces an all-version publication. Drafts remain separate.
+Save stores drafts,
 blank or disabled screens withdraw their notice, Start publishes both enabled
 screens with new IDs, Cancel reloads saved fields and Delete clears the selected
-game. Revision conflicts return 409. All four game editors accept eight translations,
+build group. Revision conflicts return 409. All four game editors accept eight translations,
 one {update} token per translation and optional main-to-result copying.
 For targeted publications enter the reference release as major.minor.patch.
 Latest matches exactly and previous matches strictly older versions.
