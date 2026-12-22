@@ -64,7 +64,7 @@
       <form id="notice-form" autocomplete="off" method="post">
         <fieldset id="editor" disabled>
           <legend hidden>Subway Master</legend>
-          <p id="notice-status" role="status" hidden>공지가 없습니다 = 0</p>
+          <p id="notice-status" role="status" hidden>공지가 없습니다</p>
           <div id="version-options" hidden>
             <div class="row">
               <label for="latest">최신 버전 기준</label>
@@ -100,11 +100,10 @@
                   type="radio"
                   name="enabled"
                   value="yes"
-                  checked
                 />있음</label
               >
               <label
-                ><input type="radio" name="enabled" value="no" />없음</label
+                ><input type="radio" name="enabled" value="no" checked />없음</label
               >
             </div>
           </div>
@@ -202,7 +201,6 @@
                   type="radio"
                   name="resultEnabled"
                   value="yes"
-                  checked
                 />있음</label
               >
               <label
@@ -210,6 +208,7 @@
                   type="radio"
                   name="resultEnabled"
                   value="no"
+                  checked
                 />없음</label
               >
             </div>

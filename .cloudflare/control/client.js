@@ -281,7 +281,9 @@ function createEditor(target, title) {
       publication = live;
       noticeStatus.textContent = live.active
         ? "공지 중 입니다."
-        : "공지가 없습니다 = 0";
+        : live.lastMessage || live.result.lastMessage
+          ? "공지가 없습니다 = 0"
+          : "공지가 없습니다";
       noticeStatus.hidden = false;
       restore(local);
     },

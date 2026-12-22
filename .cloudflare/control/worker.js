@@ -3,7 +3,7 @@ import page from "./index.html";
 import { controlAccess, gamePaths } from "./access.js";
 import client from "./client.js";
 
-const empty = { enabled: true, message: "", mode: "once", start: "", end: "" };
+const empty = { enabled: false, message: "", mode: "once", start: "", end: "" };
 const headers = {
   "Cache-Control": "private, no-store",
   "X-Robots-Tag": "noindex, nofollow",
