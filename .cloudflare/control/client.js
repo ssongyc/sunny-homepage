@@ -213,14 +213,32 @@ function createEditor(target, title) {
         slot?.legacyDraft ??
         (!slot?.draft?.messages ? (slot?.draft?.message ?? "") : "");
       section.message.hidden = !section.message.value;
-      const draft = local?.[section.id] ?? slot?.draft;
+      const live = section.id === "main" ? publication : publication.result;
+      const posted = live?.published;
+      const savedDraft = slot?.draft;
+      // Legacy all-version posts have empty placeholders in both target editors.
+      // An explicit save (even a blank one) has a messages object.
+      const usePosted =
+        posted?.messages &&
+        !savedDraft?.messages &&
+        !savedDraft?.message &&
+        !slot?.legacyDraft &&
+        savedDraft?.enabled !== false;
+      const draft = local?.[section.id] ?? (usePosted ? posted : savedDraft);
       if (draft) fillSection(section, draft);
       const previous = form.querySelector(
         "#" + target + "-" + section.id + "-previous",
       );
-      const live = section.id === "main" ? publication : publication.result;
-      const text = live.published?.message ?? slot?.lastMessage ?? "";
-      previous.querySelector("p").textContent = text;
+      const text = posted?.message ?? slot?.lastMessage ?? "";
+      const modeLabel = Array.from(section.mode)
+        .find((input) => input.value === posted?.mode)
+        ?.closest("label")
+        ?.textContent.replace(/\s+/g, " ")
+        .trim();
+      const dates = posted?.start && posted.end ? posted.start + " – " + posted.end : "";
+      previous.querySelector("p").textContent = [text, modeLabel, dates]
+        .filter(Boolean)
+        .join("\n");
       previous.hidden = !text.trim();
     }
     renderOptions();

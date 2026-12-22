@@ -61,6 +61,11 @@ side only. Start and Cancel remain available on each side. Saving the latest
 draft does not save the previous draft.
 Only these two targets accept edits. Starting a targeted notice replaces
 any legacy all-version publication. Drafts remain separate.
+An enabled legacy placeholder without draft text loads the published
+translations, frequency and dates. New sections default to off. Local edits and saved drafts
+take precedence. The previous notice area shows the published frequency
+and dates independently of the editor. Opening the page never republishes
+a notice or changes its ID.
 Save stores drafts,
 blank or disabled screens withdraw their notice, Start publishes both enabled
 screens with new IDs, and Delete clears the selected build group. Cancel withdraws
