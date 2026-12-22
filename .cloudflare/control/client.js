@@ -237,10 +237,8 @@ function createEditor(target, title) {
     if (target === "latest") mirrorLatest();
   });
   cancel.addEventListener("click", () => {
-    statusLine.value = "";
-    if (target === "previous") setLinked(false);
-    restore();
-    mirrorLatest();
+    if (saved.audience === "all" && !latest.reportValidity()) return;
+    sync(target, "cancel", cancel.textContent);
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -283,7 +281,7 @@ function createEditor(target, title) {
       publication = live;
       noticeStatus.textContent = live.active
         ? "공지 중 입니다."
-        : "공지가 없습니다.";
+        : "공지가 없습니다 = 0";
       noticeStatus.hidden = false;
       restore(local);
     },
@@ -342,8 +340,7 @@ async function sync(target, action, label) {
           revision: saved.revision,
           latest: latest.value,
           version: target,
-          ...draft.main,
-          result: draft.result,
+          ...(action === "cancel" ? {} : { ...draft.main, result: draft.result }),
         }),
       }
     : {};
@@ -364,13 +361,14 @@ async function sync(target, action, label) {
         saved.audience === "all" ? saved.builds.all : saved.builds[key];
       panel.load(
         saved.builds[key],
-        key === target ? null : local?.builds[key],
+        key === target && action !== "cancel" ? null : local?.builds[key],
         live,
       );
     }
     const linked = local?.linked && !(target === "previous" && action === "delete");
     independentDraft = undefined;
-    setLinked(Boolean(linked), target === "previous" ? undefined : local?.independentDraft);
+    setLinked(Boolean(linked), target === "previous" && action !== "cancel"
+      ? undefined : local?.independentDraft);
     drafts.delete(selected);
     if (label) statusLine.value = label + " ✓";
   } catch (error) {

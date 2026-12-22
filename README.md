@@ -63,8 +63,11 @@ Only these two targets accept edits. Starting a targeted notice replaces
 any legacy all-version publication. Drafts remain separate.
 Save stores drafts,
 blank or disabled screens withdraw their notice, Start publishes both enabled
-screens with new IDs, Cancel reloads saved fields and Delete clears the selected
-build group. Revision conflicts return 409. All four game editors accept eight translations,
+screens with new IDs, and Delete clears the selected build group. Cancel withdraws
+both screen publications for that group without saving edits or clearing drafts
+or the last published text. Legacy shared posts require a release boundary to
+keep the other group's publication and ID. Revision conflicts return 409.
+All four game editors accept eight translations,
 one {update} token per translation and optional main-to-result copying.
 For all four games, both editors count displayed Unicode code points after NFC
 normalization and substitution of the localized {update} label. Korean, Japanese

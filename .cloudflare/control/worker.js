@@ -250,6 +250,33 @@ export class NoticeBoard extends DurableObject {
     const version = input.version;
     if (version !== "latest" && version !== "previous") return { status: 400 };
     const state = board.builds[version];
+    if (input.action === "cancel") {
+      // Shared legacy posts need a boundary before one audience can be withdrawn.
+      if (board.audience === "all") {
+        if (typeof input.latest !== "string" || !versionPattern.test(input.latest))
+          return { status: 400 };
+        const other = version === "latest" ? "previous" : "latest";
+        const shared = board.builds.all;
+        const remaining = board.builds[other];
+        for (const [source, keep, stop] of [
+          [shared, remaining, state],
+          [shared.result, remaining.result, state.result],
+        ]) {
+          const post = source.published;
+          if (!post) continue;
+          keep.published = { ...post, version: other };
+          keep.lastMessage = stop.lastMessage = post.message;
+          source.published = null;
+        }
+        board.latest = board.liveLatest = input.latest;
+        board.audience = "split";
+      }
+      for (const slot of [state, state.result]) {
+        if (slot.published) slot.lastMessage = slot.published.message;
+        slot.published = null;
+      }
+      return this.#persist(board);
+    }
     if (
       !deleting &&
       (typeof input.latest !== "string" || !versionPattern.test(input.latest))
@@ -286,6 +313,10 @@ export class NoticeBoard extends DurableObject {
       board.builds.all.published = null;
       board.builds.all.result.published = null;
     }
+    return this.#persist(board);
+  }
+
+  #persist(board) {
     board.revision++;
     this.sql.exec(
       "INSERT OR REPLACE INTO board VALUES (1, ?)",
@@ -359,7 +390,7 @@ export default {
     } catch {
       return reply(400);
     }
-    if (!["start", "save", "delete"].includes(input?.action)) return reply(400);
+    if (!["start", "save", "delete", "cancel"].includes(input?.action)) return reply(400);
     const result = await board.update(input, route[2]);
     return result.status ? reply(result.status) : adminResponse(result.state);
   },
