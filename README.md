@@ -53,8 +53,9 @@ A game shares one revision
 and release boundary. Only Start applies a changed boundary to both live groups.
 Each side keeps its own messages, schedules, publication IDs and history.
 The default mode edits each side independently. Matching content mirrors the
-latest editor's translations, enabled flags and schedule into the read-only
-previous editor. Switching back restores its separate draft unless that side
+latest editor's translations only. Each version independently controls
+Home and result enabled flags and schedules, even while linked.
+Switching back restores the previous editor's separate content unless that side
 was published or reset. Matching mode hides Save and Delete on the previous
 side only. Start and Cancel remain available on each side. Saving the latest
 draft does not save the previous draft.

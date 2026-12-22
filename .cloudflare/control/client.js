@@ -180,10 +180,14 @@ function createEditor(target, title) {
     };
   }
 
-  function fillSection(section, draft) {
-    section.enabled.value = draft.enabled ? "yes" : "no";
+  function fillContent(section, draft) {
     for (const [key, area] of Object.entries(translations[section.id]))
       area.value = draft.messages?.[key] ?? "";
+  }
+
+  function fillSection(section, draft) {
+    fillContent(section, draft);
+    section.enabled.value = draft.enabled ? "yes" : "no";
     section.mode.value = draft.mode;
     for (const mode of ["range", "rangeOnce"]) {
       const [start, end] = section[mode];
@@ -237,14 +241,19 @@ function createEditor(target, title) {
     const action = event.submitter.value;
     if (action !== "delete" && !latest.reportValidity()) return;
     if (action !== "delete" && target === "previous" && same.checked &&
-        !editors.latest.editor.form.reportValidity()) return;
+        !editors.latest.validateMessages()) return;
     sync(target, action, event.submitter.textContent);
   });
   return {
     editor,
     read,
+    validateMessages() {
+      return Object.values(translations).every((group) =>
+        Object.values(group).every((area) => area.reportValidity()),
+      );
+    },
     mirror(draft) {
-      for (const section of sections()) fillSection(section, draft[section.id]);
+      for (const section of sections()) fillContent(section, draft[section.id]);
       renderOptions();
     },
     setReadOnly(locked) {
@@ -252,9 +261,9 @@ function createEditor(target, title) {
         button.hidden = locked;
         button.disabled = locked;
       }
-      for (const field of form.querySelectorAll('input[type="radio"], .row button'))
+      for (const field of form.querySelectorAll(".row button"))
         field.disabled = locked;
-      for (const field of form.querySelectorAll('input[type="date"], textarea[aria-describedby]'))
+      for (const field of form.querySelectorAll("textarea[aria-describedby]"))
         field.readOnly = locked;
     },
     reset() {
