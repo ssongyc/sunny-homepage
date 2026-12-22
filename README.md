@@ -55,7 +55,9 @@ Each side keeps its own messages, schedules, publication IDs and history.
 The default mode edits each side independently. Matching content mirrors the
 latest editor's translations, enabled flags and schedule into the read-only
 previous editor. Switching back restores its separate draft unless that side
-was saved, published, deleted or reset. Save and Start still act per side.
+was published or reset. Matching mode hides Save and Delete on the previous
+side only. Start and Cancel remain available on each side. Saving the latest
+draft does not save the previous draft.
 Only these two targets accept edits. Starting a targeted notice replaces
 any legacy all-version publication. Drafts remain separate.
 Save stores drafts,

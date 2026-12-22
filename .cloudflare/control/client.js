@@ -248,6 +248,10 @@ function createEditor(target, title) {
       renderOptions();
     },
     setReadOnly(locked) {
+      for (const button of form.querySelectorAll('.actions button[value="save"], .actions button[value="delete"]')) {
+        button.hidden = locked;
+        button.disabled = locked;
+      }
       for (const field of form.querySelectorAll('input[type="radio"], .row button'))
         field.disabled = locked;
       for (const field of form.querySelectorAll('input[type="date"], textarea[aria-describedby]'))
