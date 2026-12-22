@@ -24,16 +24,7 @@
       <form id="notice-form" autocomplete="off" method="post">
         <fieldset id="editor" disabled>
           <p id="notice-status" role="status" hidden>공지가 없습니다.</p>
-          <div class="row" role="group" aria-labelledby="version-label" id="legacy-version" data-preview hidden>
-            <strong id="version-label">버전</strong>
-            <div class="choices">
-              <label><input type="radio" name="version" value="all" checked>모든 버전들</label>
-              <label><input type="radio" name="version" value="latest">최신 버전만</label>
-              <label><input type="radio" name="version" value="previous">이전 버전들</label>
-            </div>
-          </div>
           <div id="version-options" hidden>
-            <label><input type="checkbox" id="all-builds">모든 버전들</label>
             <div class="row"><label for="latest">최신 버전 기준</label>
               <input id="latest" name="latest" placeholder="1.1.18" pattern="(0|[1-9][0-9]{0,5})[.](0|[1-9][0-9]{0,5})[.](0|[1-9][0-9]{0,5})" maxlength="20">
             </div>

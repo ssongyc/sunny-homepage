@@ -143,11 +143,11 @@ export class NoticeBoard extends DurableObject {
     if (input.revision !== board.revision) return { status: 409 };
     const deleting = input.action === 'delete';
     const version = input.version;
-    if (!targets.includes(version)) return { status: 400 };
+    if (version !== 'latest' && version !== 'previous') return { status: 400 };
     const state = board.builds[version];
-    if (!deleting && version !== 'all' &&
+    if (!deleting &&
         (typeof input.latest !== 'string' || !versionPattern.test(input.latest))) return { status: 400 };
-    if (!deleting && version !== 'all') board.latest = input.latest;
+    if (!deleting) board.latest = input.latest;
     for (const [slot, data] of [[state, input], [state.result, input.result]]) {
       const draft = deleting ? empty : readDraft(data ?? {}, slot === state);
       if (!draft) return { status: 400 };
@@ -166,13 +166,11 @@ export class NoticeBoard extends DurableObject {
     }
     if (input.action === 'start') {
       if (!state.published && !state.result.published) return { status: 400 };
-      board.audience = version === 'all' ? 'all' : 'split';
-      if (version !== 'all') board.liveLatest = board.latest;
-      // An all-version publication replaces both audiences, and vice versa.
-      for (const target of version === 'all' ? ['latest', 'previous'] : ['all']) {
-        board.builds[target].published = null;
-        board.builds[target].result.published = null;
-      }
+      board.audience = 'split';
+      board.liveLatest = board.latest;
+      // Retire a legacy shared publication only when a targeted one starts.
+      board.builds.all.published = null;
+      board.builds.all.result.published = null;
     }
     board.revision++;
     this.sql.exec('INSERT OR REPLACE INTO board VALUES (1, ?)', JSON.stringify(board));

@@ -46,12 +46,12 @@ this Worker. preview.jsonc is isolated and has no public routes.
 Admin login uses an eight-hour signed, HTTPS-only HttpOnly cookie scoped to
 /control. Drafts and publications are isolated by game and build group.
 The left editor targets the exact latest release and the right editor targets
-strictly older releases. Both remain side by side at all widths. The optional
-all-version editor appears below them. A game shares one revision
+strictly older releases. Both remain side by side at all widths.
+A game shares one revision
 and release boundary. Only Start applies a changed boundary to both live groups.
 Each side keeps its own messages, schedules, publication IDs and history.
-Starting an all-version notice replaces both targeted publications; starting
-a targeted notice replaces an all-version publication. Drafts remain separate.
+Only these two targets accept edits. Starting a targeted notice replaces
+any legacy all-version publication. Drafts remain separate.
 Save stores drafts,
 blank or disabled screens withdraw their notice, Start publishes both enabled
 screens with new IDs, Cancel reloads saved fields and Delete clears the selected

@@ -1,7 +1,6 @@
 const template = document.querySelector('#notice-form');
 const versionOptions = document.querySelector('#version-options');
 const latest = document.querySelector('#latest');
-const all = document.querySelector('#all-builds');
 const columns = document.querySelector('#columns');
 const statusLine = document.querySelector('output');
 const games = document.querySelector('.games');
@@ -16,7 +15,6 @@ const drafts = new Map();
 games.hidden = false;
 columns.before(versionOptions);
 columns.after(statusLine);
-template.querySelector('#legacy-version').remove();
 versionOptions.hidden = false;
 latest.required = true;
 document.querySelector('h1').hidden = true;
@@ -109,6 +107,7 @@ function createEditor(target, title) {
       mode, start: start?.value ?? '', end: end?.value ?? '' };
   }
 
+  let publication;
   function restore(local) {
     form.reset();
     for (const section of sections()) {
@@ -128,7 +127,8 @@ function createEditor(target, title) {
         }
       }
       const previous = form.querySelector('#' + target + '-' + section.id + '-previous');
-      const text = slot?.lastMessage ?? slot?.published?.message ?? '';
+      const live = section.id === 'main' ? publication : publication.result;
+      const text = live.published?.message ?? slot?.lastMessage ?? '';
       previous.querySelector('p').textContent = text;
       previous.hidden = !text.trim();
     }
@@ -152,16 +152,17 @@ function createEditor(target, title) {
     event.preventDefault();
     if (editor.disabled || !event.submitter) return;
     const action = event.submitter.value;
-    if (action !== 'delete' && target !== 'all' && !latest.reportValidity()) return;
+    if (action !== 'delete' && !latest.reportValidity()) return;
     sync(target, action, event.submitter.textContent);
   });
   return { form, editor, read, reset() {
     form.reset();
     noticeStatus.hidden = true;
     for (const previous of form.querySelectorAll('.previous')) previous.hidden = true;
-  }, load(data, local) {
+  }, load(data, local, live) {
     build = data;
-    noticeStatus.textContent = data.active ? '공지 중 입니다.' : '공지가 없습니다.';
+    publication = live;
+    noticeStatus.textContent = live.active ? '공지 중 입니다.' : '공지가 없습니다.';
     noticeStatus.hidden = false;
     restore(local);
   } };
@@ -169,19 +170,12 @@ function createEditor(target, title) {
 
 const editors = {
   latest: createEditor('latest', '최신 버전'),
-  previous: createEditor('previous', '이전 버전들'),
-  all: createEditor('all', '모든 버전들')
+  previous: createEditor('previous', '이전 버전들')
 };
 template.remove();
 
-function showColumns() {
-  editors.all.form.hidden = !all.checked;
-  latest.disabled = !saved;
-}
-all.addEventListener('change', showColumns);
-
 function snapshot() {
-  return { latest: latest.value, all: all.checked,
+  return { latest: latest.value,
     builds: Object.fromEntries(Object.entries(editors).map(([key, panel]) => [key, panel.read()])) };
 }
 
@@ -195,7 +189,7 @@ async function sync(target, action, label) {
       version: target, ...draft.main, result: draft.result })
   } : {};
   for (const panel of Object.values(editors)) panel.editor.disabled = true;
-  latest.disabled = all.disabled = true;
+  latest.disabled = true;
   for (const game of games.children) game.disabled = true;
   statusLine.value = '';
   try {
@@ -203,9 +197,9 @@ async function sync(target, action, label) {
     if (!response.ok) throw new Error('HTTP ' + response.status);
     saved = await response.json();
     latest.value = local?.latest ?? saved.latest;
-    all.checked = local?.all ?? (saved.audience === 'all');
     for (const [key, panel] of Object.entries(editors)) {
-      panel.load(saved.builds[key], key === target ? null : local?.builds[key]);
+      const live = saved.audience === 'all' ? saved.builds.all : saved.builds[key];
+      panel.load(saved.builds[key], key === target ? null : local?.builds[key], live);
     }
     drafts.delete(selected);
     if (label) statusLine.value = label + ' ✓';
@@ -214,8 +208,7 @@ async function sync(target, action, label) {
   } finally {
     for (const game of games.children) game.disabled = false;
     for (const panel of Object.values(editors)) panel.editor.disabled = !saved;
-    all.disabled = !saved;
-    showColumns();
+    latest.disabled = !saved;
     if (gameAtLocation() !== selected) selectGame(gameAtLocation());
   }
 }
@@ -229,9 +222,7 @@ function selectGame(game) {
   document.title = game.textContent + ' | Sunny Innovation Lab';
   saved = null;
   latest.value = '';
-  all.checked = false;
   for (const panel of Object.values(editors)) panel.reset();
-  showColumns();
   sync();
 }
 
@@ -247,5 +238,4 @@ window.addEventListener('popstate', () => {
   if (game !== selected && !game.disabled) selectGame(game);
 });
 
-showColumns();
 sync();

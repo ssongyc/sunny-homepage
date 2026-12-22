@@ -99,7 +99,6 @@ textarea + div label { display: grid; grid-template-columns: 6em minmax(0, 1fr);
 #version-options .row { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; border: none; }
 #version-options p { color: #555e69; font-size: 14px; margin: 0; }
 #columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#all-form { grid-column: 1 / -1; width: min(940px, 100%); margin: 28px auto 0; }
 #columns form { min-width: 0; }
 #latest-form { padding-right: 24px; }
 #previous-form { padding-left: 24px; border-left: 1px solid #c8cfd6; }
