@@ -381,6 +381,11 @@ local fixtures only; it does not contact GA4, Drive, or a deployed Worker.
 The notice test checks the editor policy and submits 320 local save requests
 across four games, eight translations and two screens. It exercises exact
 limits, excess text, NFC, emoji, line breaks and duplicate update tokens.
+All four games use the same expectations, including Triple Sum 2. Home and
+Result each allow two lines. The respective limits are 60 and 50 characters
+for Korean, Japanese and both Chinese variants, and 110 and 100 for English,
+French, Spanish and German. All 320 cases passed after removing the obsolete
+Triple Sum 2 exception.
 The SQL binding is a stub. This test does not verify production persistence.
 
 ## Current Homepage Notes

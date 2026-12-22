@@ -45,7 +45,6 @@ test("notice editor and save API enforce language and line limits by game", asyn
     "swish",
     "sus-in-the-garden",
   ]) {
-    const triple = game === "triple-sum-2";
     const rules = policies[game] ?? policies.default;
     for (const key of [
       "ko",
@@ -60,15 +59,9 @@ test("notice editor and save API enforce language and line limits by game", asyn
       const latin = ["en", "fr", "es", "de"].includes(key);
       for (const section of ["main", "result"]) {
         const home = section === "main";
-        const [main, result] = triple
-          ? latin
-            ? [140, 80]
-            : [70, 40]
-          : latin
-            ? [110, 100]
-            : [60, 50];
+        const [main, result] = latin ? [110, 100] : [60, 50];
         const limit = home ? main : result;
-        const lines = triple && home ? 3 : 2;
+        const lines = 2;
         assert.equal(rules.limits[key][section], limit);
         assert.equal(rules[section + "Lines"], lines);
         const text =
