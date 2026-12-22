@@ -71,13 +71,12 @@ All four game editors accept eight translations,
 one {update} token per translation and optional main-to-result copying.
 For all four games, both editors count displayed Unicode code points after NFC
 normalization and substitution of the localized {update} label. Korean, Japanese
-and both Chinese variants allow 70 characters on Home and 40 on Result for
-Triple Sum 2. English, French, Spanish and German allow 140 and 80 respectively.
+and both Chinese variants allow 60 characters on Home and 50 on Result.
+English, French, Spanish and German allow 110 and 100 respectively.
+Both screens allow two lines in all four games' editors and save APIs.
 German is editor-only for the current seven-language Triple Sum 2 app.
-Triple Sum 2 allows three lines on Home and two on Result. Older app versions
-can reject Home messages over 80 UTF-16 units or two lines. For the other three
-games the same language groups retain 60/50 and 110/100, with two lines on
-both screens. Copying keeps the whole draft. Shorten over-limit
+Older Triple Sum 2 app versions can reject Home messages over 80 UTF-16
+units or two lines. Copying keeps the whole draft. Shorten over-limit
 fields before saving or publishing. Existing publications remain unchanged.
 For targeted publications enter the reference release as major.minor.patch.
 Latest matches exactly and previous matches strictly older versions.

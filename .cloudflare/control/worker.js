@@ -39,23 +39,6 @@ const noticeLimits = {
 };
 const noticePolicies = {
   default: { mainLines: 2, resultLines: 2, limits: noticeLimits },
-  "triple-sum-2": {
-    mainLines: 3,
-    resultLines: 2,
-    limits: Object.fromEntries(
-      languageKeys.map((key) => {
-        const latin = ["en", "fr", "es", "de"].includes(key);
-        return [
-          key,
-          {
-            main: latin ? 140 : 70,
-            result: latin ? 80 : 40,
-            update: noticeLimits[key].update,
-          },
-        ];
-      }),
-    ),
-  },
 };
 const versionPattern = /^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/;
 
