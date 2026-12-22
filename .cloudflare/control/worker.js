@@ -33,6 +33,16 @@ const noticeLimits = {
   es: { main: 110, result: 100, update: 'Actualiza' },
   de: { main: 110, result: 100, update: 'Aktualisiere' }
 };
+const noticePolicies = {
+  default: { mainLines: 2, resultLines: 2, limits: noticeLimits },
+  'triple-sum-2': {
+    mainLines: 3, resultLines: 2,
+    limits: Object.fromEntries(languageKeys.map(key => {
+      const latin = ['en', 'fr', 'es', 'de'].includes(key);
+      return [key, { main: latin ? 140 : 70, result: latin ? 80 : 40, update: noticeLimits[key].update }];
+    }))
+  }
+};
 const versionPattern = /^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/;
 
 function matchesVersion(target, latest, version) {
@@ -61,16 +71,16 @@ function publicFeed(state, screen, version, latest) {
     once: item.mode === 'once' || item.mode === 'rangeOnce' };
 }
 
-function readDraft(input, home) {
+function readDraft(input, home, policy) {
   const messages = {};
   if (!input.messages || typeof input.messages !== 'object' || Array.isArray(input.messages)) return null;
   for (const key of languageKeys) {
     let text = input.messages[key] ?? '';
     if (typeof text !== 'string') return null;
-    const limits = noticeLimits[key];
+    const limits = policy.limits[key];
     text = text.replace(/\r\n?/g, '\n').normalize('NFC');
     if (Array.from(text.replace('{update}', limits.update)).length > (home ? limits.main : limits.result)) return null;
-    if (text.split('\n').length > 2 || text.split('{update}').length > 2 ||
+    if (text.split('\n').length > (home ? policy.mainLines : policy.resultLines) || text.split('{update}').length > 2 ||
         /[\u202a-\u202e\u2066-\u2069]/u.test(text)) return null;
     if (text.trim()) messages[key] = text.trim();
   }
@@ -152,7 +162,8 @@ export class NoticeBoard extends DurableObject {
     return publicFeed(board.builds[target], screen, version, board.liveLatest);
   }
 
-  update(input) {
+  update(input, game) {
+    const policy = noticePolicies[game] ?? noticePolicies.default;
     const board = this.current();
     if (input.revision !== board.revision) return { status: 409 };
     const deleting = input.action === 'delete';
@@ -163,7 +174,7 @@ export class NoticeBoard extends DurableObject {
         (typeof input.latest !== 'string' || !versionPattern.test(input.latest))) return { status: 400 };
     if (!deleting) board.latest = input.latest;
     for (const [slot, data] of [[state, input], [state.result, input.result]]) {
-      const draft = deleting ? empty : readDraft(data ?? {}, slot === state);
+      const draft = deleting ? empty : readDraft(data ?? {}, slot === state, policy);
       if (!draft) return { status: 400 };
       if (deleting) delete slot.legacyDraft;
       else if (!slot.draft?.messages && slot.draft?.message) slot.legacyDraft = slot.draft.message;
@@ -195,7 +206,7 @@ export class NoticeBoard extends DurableObject {
 const assets = new Map([
   ['/control', [page, 'text/html']],
   ['/control/', [page, 'text/html']],
-  ['/control/client.js', ['const noticeLimits = ' + JSON.stringify(noticeLimits) + ';\n' + client, 'text/javascript']]
+  ['/control/client.js', ['const noticePolicies = ' + JSON.stringify(noticePolicies) + ';\n' + client, 'text/javascript']]
 ]);
 
 export default {
@@ -230,7 +241,7 @@ export default {
     let input;
     try { input = await request.json(); } catch { return reply(400); }
     if (!['start', 'save', 'delete'].includes(input?.action)) return reply(400);
-    const result = await board.update(input);
+    const result = await board.update(input, route[2]);
     return result.status ? reply(result.status) : adminResponse(result.state);
   }
 };

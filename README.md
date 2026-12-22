@@ -15,6 +15,8 @@ https://sunnyinnolab.com/
 * `.htmlvalidate.json`: recommended HTML validation with self-closing void tags.
 * `.stylelintrc.json`: CSS correctness checks, without formatting-only rules.
 * `.checks/contracts.test.mjs`: local GA4 and Sounds contract tests.
+* `.checks/notices.test.mjs`: notice limits and save API checks for all four games.
+* `.cloudflare/control/`: protected notice editor, Worker and isolated preview.
 * `.cloudflare/sounds/`: protected library UI, Worker, Drive client and shared ordering.
 * `CNAME`: GitHub Pages custom domain (`sunnyinnolab.com`).
 * `sitemap.xml`: sitemap containing the canonical homepage URL only.
@@ -59,9 +61,13 @@ build group. Revision conflicts return 409. All four game editors accept eight t
 one {update} token per translation and optional main-to-result copying.
 For all four games, both editors count displayed Unicode code points after NFC
 normalization and substitution of the localized {update} label. Korean, Japanese
-and both Chinese variants allow 60 characters on Home and 50 on results.
-English, French, Spanish and German allow 110 and 100 respectively. Both
-screens allow two lines. Copying keeps the whole draft. Shorten over-limit
+and both Chinese variants allow 70 characters on Home and 40 on Result for
+Triple Sum 2. English, French, Spanish and German allow 140 and 80 respectively.
+German is editor-only for the current seven-language Triple Sum 2 app.
+Triple Sum 2 allows three lines on Home and two on Result. Older app versions
+can reject Home messages over 80 UTF-16 units or two lines. For the other three
+games the same language groups retain 60/50 and 110/100, with two lines on
+both screens. Copying keeps the whole draft. Shorten over-limit
 fields before saving or publishing. Existing publications remain unchanged.
 For targeted publications enter the reference release as major.minor.patch.
 Latest matches exactly and previous matches strictly older versions.
@@ -336,6 +342,15 @@ ESLint 8 is no longer supported. The command pins it for compatibility with
 the legacy `.eslintrc.json`, not an ESLint 9+ flat config. This lint scope covers
 `analytics.js` and all four Sounds JavaScript modules. The Worker/Drive/order files use a scoped ES-module/service-worker override; the client keeps browser globals. `--no-ignore` includes the authored dot-directory files explicitly. This does not validate HTML, CSS, JSON-LD, accessibility or runtime event receipt.
 
+Check the control scripts separately. The Worker injects `noticePolicies` into the editor.
+
+```powershell
+npx --yes eslint@8.57.1 --no-ignore --parser-options '{"sourceType":"module"}' --global noticePolicies --max-warnings 0 ".cloudflare/control/*.js" .checks/notices.test.mjs
+npx --yes html-validate@11.16.2 .cloudflare/control/index.html .cloudflare/control/login.html
+npx --yes stylelint@17.16.0 .cloudflare/control/styles.css --config .stylelintrc.json
+npx --yes prettier@3.6.2 --check ".cloudflare/control/*.{html,css,js}" .checks/notices.test.mjs
+```
+
 HTML and CSS validation commands (development-only npm cache tools):
 
 ```powershell
@@ -349,11 +364,15 @@ accessibility audit. These commands do not build or deploy the website.
 
 ### Automated Tests
 
-With Node.js 24, run `node --test .checks/contracts.test.mjs` from the repository
+With Node.js 24, run `node --test .checks/*.test.mjs` from the repository
 root. This suite checks GA4's production hostname guard, the default
 `analytics_storage: granted` command before `js` and `config`, and the tag loader,
 and verifies Sounds order persistence and stale-version rejection. It uses
 local fixtures only; it does not contact GA4, Drive, or a deployed Worker.
+The notice test checks the editor policy and submits 320 local save requests
+across four games, eight translations and two screens. It exercises exact
+limits, excess text, NFC, emoji, line breaks and duplicate update tokens.
+The SQL binding is a stub. This test does not verify production persistence.
 
 ## Current Homepage Notes
 

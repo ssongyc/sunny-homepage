@@ -32,7 +32,8 @@ function createEditor(target, title) {
   const noticeStatus = form.querySelector('#notice-status');
   const heading = document.createElement('h2');
   heading.textContent = title;
-  editor.prepend(heading);
+  editor.querySelector('legend').textContent = title;
+  editor.querySelector('legend').after(heading);
   form.setAttribute('aria-label', title);
   for (const element of form.querySelectorAll('[id]')) element.id = target + '-' + element.id;
   for (const attr of ['for', 'aria-labelledby']) {
@@ -53,7 +54,6 @@ function createEditor(target, title) {
     for (const [key, name] of Object.entries(languages)) {
       const label = document.createElement('label');
       const area = document.createElement('textarea');
-      area.rows = 2;
       const counter = document.createElement('small');
       counter.className = 'notice-count';
       counter.id = [target, section.id, key, 'count'].join('-');
@@ -90,15 +90,18 @@ function createEditor(target, title) {
 
   function renderOptions() {
     publish.disabled = true;
+    const rules = noticePolicies[selected.dataset.game] ?? noticePolicies.default;
     for (const section of sections()) {
+      const lines = section.id === 'main' ? rules.mainLines : rules.resultLines;
       for (const [key, area] of Object.entries(translations[section.id])) {
         const counter = area.nextElementSibling;
-        const policy = noticeLimits[key];
+        const policy = rules.limits[key];
         const max = policy[section.id];
         const count = Array.from(area.value.normalize('NFC').replace('{update}', policy.update)).length;
-        area.placeholder = '최대 ' + max + '자 · 2줄';
+        area.rows = lines;
+        area.placeholder = '최대 ' + max + '자 · ' + lines + '줄';
         const error = count > max ? max + '자 이내로 입력해 주세요.'
-          : area.value.split('\n').length > 2 ? '두 줄까지 입력할 수 있습니다.'
+          : area.value.split('\n').length > lines ? lines + '줄까지 입력할 수 있습니다.'
           : area.value.split('{update}').length > 2 ? '{update}는 한 번만 입력할 수 있습니다.' : '';
         counter.textContent = count + ' / ' + max;
         area.setCustomValidity(error);
@@ -170,7 +173,7 @@ function createEditor(target, title) {
     if (action !== 'delete' && !latest.reportValidity()) return;
     sync(target, action, event.submitter.textContent);
   });
-  return { form, editor, read, reset() {
+  return { editor, read, reset() {
     form.reset();
     noticeStatus.hidden = true;
     for (const previous of form.querySelectorAll('.previous')) previous.hidden = true;
