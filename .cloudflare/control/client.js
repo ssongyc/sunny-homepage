@@ -54,9 +54,12 @@ function createEditor(target, title) {
       const label = document.createElement('label');
       const area = document.createElement('textarea');
       area.rows = 2;
-      area.maxLength = section.id === 'main' ? 80 : 240;
-      area.placeholder = section.id === 'main' ? '최대 80자 · 2줄' : '최대 240자 · 4줄';
-      label.append(name, area);
+      const counter = document.createElement('small');
+      counter.className = 'notice-count';
+      counter.id = [target, section.id, key, 'count'].join('-');
+      area.setAttribute('aria-label', name);
+      area.setAttribute('aria-describedby', counter.id);
+      label.append(name, area, counter);
       group.append(label);
       translations[section.id][key] = area;
     }
@@ -88,6 +91,27 @@ function createEditor(target, title) {
   function renderOptions() {
     publish.disabled = true;
     for (const section of sections()) {
+      for (const [key, area] of Object.entries(translations[section.id])) {
+        const counter = area.nextElementSibling;
+        const policy = selected.dataset.game === 'subway-master' ? subwayLimits[key] : null;
+        counter.hidden = !policy;
+        if (!policy) {
+          area.setCustomValidity('');
+          area.maxLength = section.id === 'main' ? 80 : 240;
+          area.placeholder = section.id === 'main' ? '최대 80자 · 2줄' : '최대 240자 · 4줄';
+          continue;
+        }
+        // Native maxlength counts UTF-16 units and silently clips pasted drafts.
+        area.removeAttribute('maxlength');
+        const max = policy[section.id];
+        const count = Array.from(area.value.normalize('NFC').replace('{update}', policy.update)).length;
+        area.placeholder = '최대 ' + max + '자 · 2줄';
+        const error = count > max ? max + '자 이내로 입력해 주세요.'
+          : area.value.split('\n').length > 2 ? '두 줄까지 입력할 수 있습니다.'
+          : area.value.split('{update}').length > 2 ? '{update}는 한 번만 입력할 수 있습니다.' : '';
+        counter.textContent = count + ' / ' + max;
+        area.setCustomValidity(error);
+      }
       const text = Object.values(localized(section)).join('');
       const available = section.enabled.value === 'yes' && text.trim();
       if (available) publish.disabled = false;

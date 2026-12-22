@@ -94,6 +94,9 @@ output { display: block; margin-bottom: 36px; }
 
 #latest { min-height: 44px; font: inherit; padding: 8px; }
 textarea + div label { display: grid; grid-template-columns: 6em minmax(0, 1fr); margin: 8px 0; }
+.notice-count { grid-column: -2 / -1; justify-self: end; color: #555e69; font-variant-numeric: tabular-nums; }
+textarea:invalid { border-color: #ae2130; }
+textarea:invalid + .notice-count { color: #ae2130; }
 .dashboard { width: min(1580px, 94%); }
 #version-options { display: flex; gap: 12px 28px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
 #version-options .row { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; border: none; }

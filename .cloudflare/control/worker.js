@@ -22,6 +22,17 @@ function validDay(value) {
 }
 
 const languageKeys = ['ko', 'en', 'ja', 'zhHans', 'zhHant', 'fr', 'es', 'de'];
+// The editor receives this same table. Count the localized store link as displayed.
+const subwayLimits = {
+  ko: { main: 60, result: 50, update: '업데이트' },
+  ja: { main: 60, result: 50, update: 'アップデート' },
+  zhHans: { main: 60, result: 50, update: '更新' },
+  zhHant: { main: 60, result: 50, update: '更新' },
+  en: { main: 110, result: 100, update: 'Update' },
+  fr: { main: 110, result: 100, update: 'Mettez à jour' },
+  es: { main: 110, result: 100, update: 'Actualiza' },
+  de: { main: 110, result: 100, update: 'Aktualisiere' }
+};
 const versionPattern = /^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/;
 
 function matchesVersion(target, latest, version) {
@@ -50,13 +61,18 @@ function publicFeed(state, screen, version, latest) {
     once: item.mode === 'once' || item.mode === 'rangeOnce' };
 }
 
-function readDraft(input, home) {
+function readDraft(input, home, game) {
   const messages = {};
   if (!input.messages || typeof input.messages !== 'object' || Array.isArray(input.messages)) return null;
   for (const key of languageKeys) {
-    const text = input.messages[key] ?? '';
-    if (typeof text !== 'string' || text.length > (home ? 80 : 240) ||
-        text.split('\n').length > (home ? 2 : 4) || text.split('{update}').length > 2 ||
+    let text = input.messages[key] ?? '';
+    if (typeof text !== 'string') return null;
+    const limits = game === 'subway-master' ? subwayLimits[key] : null;
+    if (limits) {
+      text = text.replace(/\r\n?/g, '\n').normalize('NFC');
+      if (Array.from(text.replace('{update}', limits.update)).length > (home ? limits.main : limits.result)) return null;
+    } else if (text.length > (home ? 80 : 240)) return null;
+    if (text.split('\n').length > (home || limits ? 2 : 4) || text.split('{update}').length > 2 ||
         /[\u202a-\u202e\u2066-\u2069]/u.test(text)) return null;
     if (text.trim()) messages[key] = text.trim();
   }
@@ -138,7 +154,7 @@ export class NoticeBoard extends DurableObject {
     return publicFeed(board.builds[target], screen, version, board.liveLatest);
   }
 
-  update(input) {
+  update(input, game) {
     const board = this.current();
     if (input.revision !== board.revision) return { status: 409 };
     const deleting = input.action === 'delete';
@@ -149,7 +165,7 @@ export class NoticeBoard extends DurableObject {
         (typeof input.latest !== 'string' || !versionPattern.test(input.latest))) return { status: 400 };
     if (!deleting) board.latest = input.latest;
     for (const [slot, data] of [[state, input], [state.result, input.result]]) {
-      const draft = deleting ? empty : readDraft(data ?? {}, slot === state);
+      const draft = deleting ? empty : readDraft(data ?? {}, slot === state, game);
       if (!draft) return { status: 400 };
       if (deleting) delete slot.legacyDraft;
       else if (!slot.draft?.messages && slot.draft?.message) slot.legacyDraft = slot.draft.message;
@@ -181,7 +197,7 @@ export class NoticeBoard extends DurableObject {
 const assets = new Map([
   ['/control', [page, 'text/html']],
   ['/control/', [page, 'text/html']],
-  ['/control/client.js', [client, 'text/javascript']]
+  ['/control/client.js', ['const subwayLimits = ' + JSON.stringify(subwayLimits) + ';\n' + client, 'text/javascript']]
 ]);
 
 export default {
@@ -216,7 +232,7 @@ export default {
     let input;
     try { input = await request.json(); } catch { return reply(400); }
     if (!['start', 'save', 'delete'].includes(input?.action)) return reply(400);
-    const result = await board.update(input);
+    const result = await board.update(input, route[2]);
     return result.status ? reply(result.status) : adminResponse(result.state);
   }
 };
