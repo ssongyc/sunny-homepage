@@ -37,46 +37,35 @@ Sounds backend below has its own isolated npm dependency and Worker deployment.
 
 ## Game notices
 
-The UI-only preview uses `npx --yes wrangler@4 deploy --config preview.jsonc`
-from `.cloudflare/control/`. It serves the form without a database or API.
-The bottom actions are arranged in two rows: Save / Delete, then Start / Cancel.
-Start, Save and Delete are disabled in preview. Cancel resets the inputs.
-The preview keeps separate in-memory drafts for Subway Master, Swish and
-Sus in the Garden until reload. Each has a version selection (all by default),
-with independent enable switches, messages and schedules for the main page
-and result screen. Both default to enabled, blank and once. Cancel resets only the selected game.
-Each screen has separate date inputs for range and rangeOnce. Only the selected
-option's dates are submitted.
-The password-protected preview has no publication history. Only the production editor
-shows the last published text above each input when present, separately per
-game and screen. Draft edits and withdrawals do not change that text.
-The production configuration below targets the same routes and must replace
-the preview when switching to authenticated operation.
+Production /control runs on the existing sunny-notice-control-preview Worker
+(the name is historical). Deploy from .cloudflare/control with wrangler deploy
+--config wrangler.jsonc. Keep PASSWORD_VERIFIER, SESSION_SECRET, the login
+rate limiter and the SQLite NoticeBoard binding. GitHub Pages does not deploy
+this Worker. preview.jsonc is isolated and has no public routes.
 
-The separate Worker in `.cloudflare/control/` serves `/control` and
-`/control/*`. GitHub Pages does not deploy it. Before enabling the routes,
-configure separate `PASSWORD_VERIFIER` and `SESSION_SECRET` Worker secrets for
-each deployment. Use a fresh random salt and the Sounds verifier format
-(`100000:base64url-salt:base64url-PBKDF2-SHA256-32-byte-hash`), plus a separate
-random 32-byte signing key encoded as base64url. Never reuse Sounds credentials.
-Both Workers require password login for the editor and client script. The
-signed HTTPS-only HttpOnly session lasts eight hours and is scoped to /control.
-Logout clears the cookie. The production public notice feed remains readable.
-Each game's SQLite Durable Object stores drafts, publications and the last
-published text per screen. The public app endpoint remains Subway Master main only.
+Admin login uses an eight-hour signed, HTTPS-only HttpOnly cookie scoped to
+/control. Drafts and revisions are isolated by game. Save stores drafts,
+blank or disabled screens withdraw their notice, Start publishes both enabled
+screens with new IDs, Cancel reloads saved fields and Delete clears the selected
+game. Revision conflicts return 409. All four game editors accept eight translations,
+one {update} token per translation and optional main-to-result copying.
+For targeted publications enter the reference release as major.minor.patch.
+Latest matches exactly and previous matches strictly older versions.
+Range dates include both days in Korea. Once and rangeOnce are per device and
+screen. Missing translations are not displayed.
 
-* The status above Version reflects either screen's active publication for the
-  selected game on load and after each action. Drafts and out-of-range notices
-  do not count. The UI-only preview has no publications.
-* Defaults are enabled, empty text and once. Save never publishes new text. Start publishes
-  with a fresh ID. Saving disabled or blank text withdraws the publication.
-  Delete clears both screens including history for the selected game.
-  Cancel restores the last saved drafts.
-* Public GET `/control/public/subway-master` returns `{"notice":null}` or
-  a notice object under `notice` with id, enabled, message, mode, start and end.
-  Both `range` and `rangeOnce` use inclusive dates in Korea. Continuous lasts until replaced or withdrawn.
-  Render message as plain text. For `once` and `rangeOnce`, the consuming app must persist the ID per user and screen
-  after display and suppress repeats. App integration is separate.
+The game IDs are `subway-master`, `swish`, `sus-in-the-garden` and `triple-sum-2`.
+Their editor URLs are `/control/subwaymaster`, `/control/swish`,
+`/control/susinthegarden` and `/control/triplesum`, respectively.
+Login returns to the requested game. The base `/control` opens Subway Master.
+Each uses its own /control/api/{game} board. Earlier untagged drafts remain
+read-only for manual copying until deletion. Untagged notices require explicit
+publication with translations before they appear in the feed.
+
+Public GET /control/public/{game}?screen=home&appVersion=1.1.18
+(or screen=result) exposes only the applicable published translations,
+ID, once flag and time until the next scheduled boundary. The secure Subway
+leaderboard notice endpoint consumes this feed independently of score handling.
 
 ## Password-Protected Sounds Library (deployed 2026-10-23)
 

@@ -1,17 +1,29 @@
 {
-  "name": "sunny-notice-control-preview",
+  "name": "sunny-notice-control-ui-only",
   "main": "preview.js",
   "compatibility_date": "2026-05-01",
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [
-    { "pattern": "sunnyinnolab.com/control", "zone_name": "sunnyinnolab.com" },
-    { "pattern": "sunnyinnolab.com/control/*", "zone_name": "sunnyinnolab.com" }
-  ],
+  "routes": [],
   "ratelimits": [
-    { "name": "LOGIN_LIMITER", "namespace_id": "2026053103", "simple": { "limit": 5, "period": 60 } }
+    {
+      "name": "LOGIN_LIMITER",
+      "namespace_id": "2026053103",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    }
   ],
   "rules": [
-    { "type": "Text", "globs": ["**/*.html", "**/*.css", "**/preview-client.js"], "fallthrough": true }
+    {
+      "type": "Text",
+      "globs": [
+        "**/*.html",
+        "**/*.css",
+        "**/preview-client.js"
+      ],
+      "fallthrough": true
+    }
   ]
 }

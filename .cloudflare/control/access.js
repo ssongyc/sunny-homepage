@@ -4,11 +4,14 @@ import styles from './styles.css';
 const ttl = 8 * 60 * 60;
 const encoder = new TextEncoder();
 const cookieName = '__Secure-sunny-control';
+export const gamePaths = new Set([
+  '/control/subwaymaster', '/control/swish', '/control/susinthegarden', '/control/triplesum'
+]);
 const headers = {
   'Cache-Control': 'private, no-store',
   'X-Robots-Tag': 'noindex, nofollow',
   'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'no-referrer',
+  'Referrer-Policy': 'same-origin',
   'Content-Security-Policy': "default-src 'none'; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
 };
 
@@ -16,9 +19,9 @@ function response(status, body = null, extra = {}) {
   return new Response(body, { status, headers: { ...headers, ...extra } });
 }
 
-function redirect(value, age) {
+function redirect(value, age, destination = '/control') {
   return response(303, null, {
-    Location: '/control',
+    Location: destination,
     'Set-Cookie': `${cookieName}=${value}; Path=/control; Max-Age=${age}; Secure; HttpOnly; SameSite=Strict`
   });
 }
@@ -62,25 +65,29 @@ export async function controlAccess(request, env) {
   const key = await crypto.subtle.importKey('raw', encoder.encode(env.SESSION_SECRET),
     { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
   const html = { 'Content-Type': 'text/html; charset=utf-8' };
+  const target = url.pathname === '/control/login' ? url.searchParams.get('next') : url.pathname;
+  const destination = gamePaths.has(target) ? target : '/control';
+  const loginPage = destination === '/control' ? login :
+    login.replace('action="/control/login"', 'action="/control/login?next=' + encodeURIComponent(destination) + '"');
   if (url.pathname === '/control/login' && request.method === 'POST') {
     const limit = await env.LOGIN_LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
-    if (!limit.success) return response(429, login, { ...html, 'Retry-After': '60' });
+    if (!limit.success) return response(429, loginPage, { ...html, 'Retry-After': '60' });
     if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/x-www-form-urlencoded') return response(415);
     const length = Number(request.headers.get('Content-Length'));
     if (!length || length > 2048) return response(413);
     const password = new URLSearchParams(await request.text()).get('password');
     if (!password || password.length > 128 || !await matches(password, env.PASSWORD_VERIFIER)) {
-      return response(401, login.replace('aria-invalid="false"', 'aria-invalid="true"'), html);
+      return response(401, loginPage.replace('aria-invalid="false"', 'aria-invalid="true"'), html);
     }
     const payload = now + ttl + '.' + crypto.randomUUID();
     const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(payload));
     const encoded = btoa(String.fromCharCode(...new Uint8Array(signature)))
       .replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
-    return redirect(payload + '.' + encoded, ttl);
+    return redirect(payload + '.' + encoded, ttl, destination);
   }
   if (await validSession(request, key, now)) return null;
-  if (read && ['/control', '/control/', '/control/login'].includes(url.pathname)) {
-    return response(200, login, html);
+  if (read && (gamePaths.has(url.pathname) || ['/control', '/control/', '/control/login'].includes(url.pathname))) {
+    return response(200, loginPage, html);
   }
   return response(401);
 }

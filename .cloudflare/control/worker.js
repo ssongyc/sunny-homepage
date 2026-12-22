@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import page from './index.html';
-import { controlAccess } from './access.js';
+import { controlAccess, gamePaths } from './access.js';
 import client from './client.js';
 
 const empty = { enabled: true, message: '', mode: 'once', start: '', end: '' };
@@ -21,20 +21,58 @@ function validDay(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-function readDraft(input) {
-  const { enabled, message, mode, start, end } = input;
-  if (typeof enabled !== 'boolean' || typeof message !== 'string' ||
-      message.length > 4000 || !['once', 'range', 'rangeOnce', 'continuous'].includes(mode)) return null;
+const languageKeys = ['ko', 'en', 'ja', 'zhHans', 'zhHant', 'fr', 'es', 'de'];
+const versionPattern = /^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/;
+
+function matchesVersion(target, latest, version) {
+  if (target === 'all') return true;
+  if (!versionPattern.test(version) || !versionPattern.test(latest)) return false;
+  if (target === 'latest') return latest === version;
+  const current = latest.split('.').map(Number);
+  const diff = version.split('.').map((v, i) => Number(v) - current[i]);
+  return target === 'previous' && diff.find(n => n !== 0) < 0;
+}
+
+function publicFeed(state, screen, version) {
+  const item = (screen === 'home' ? state : state.result)?.published;
+  const none = { notice: null, refreshAfterMs: null };
+  if (!item?.enabled || !item.messages || !matchesVersion(item.version, item.latest, version)) return none;
+  let refreshAfterMs = null;
+  if (item.mode === 'range' || item.mode === 'rangeOnce') {
+    const now = Date.now();
+    const start = Date.parse(item.start + 'T00:00:00+09:00');
+    const end = Date.parse(item.end + 'T00:00:00+09:00') + 86400000;
+    if (now < start) return { ...none, refreshAfterMs: start - now };
+    if (now >= end) return none;
+    refreshAfterMs = end - now;
+  }
+  return { notice: item.messages, refreshAfterMs, id: item.id,
+    once: item.mode === 'once' || item.mode === 'rangeOnce' };
+}
+
+function readDraft(input, home) {
+  const messages = {};
+  if (!input.messages || typeof input.messages !== 'object' || Array.isArray(input.messages)) return null;
+  for (const key of languageKeys) {
+    const text = input.messages[key] ?? '';
+    if (typeof text !== 'string' || text.length > (home ? 80 : 240) ||
+        text.split('\n').length > (home ? 2 : 4) || text.split('{update}').length > 2 ||
+        /[\u202a-\u202e\u2066-\u2069]/u.test(text)) return null;
+    if (text.trim()) messages[key] = text.trim();
+  }
+  const message = Object.values(messages).join('\n');
+  const { enabled, mode, start, end } = input;
+  if (typeof enabled !== 'boolean' || !['once', 'range', 'rangeOnce', 'continuous'].includes(mode)) return null;
   const range = mode === 'range' || mode === 'rangeOnce';
   if (range && enabled && message.trim() &&
       (!validDay(start) || !validDay(end) || end < start)) return null;
-  return { enabled, message: message.trim(), mode,
+  return { messages, enabled, message, mode,
     start: range && validDay(start) ? start : '',
     end: range && validDay(end) ? end : '' };
 }
 
 function currentNotice(notice, today) {
-  if (!notice?.enabled || !notice.message.trim()) return null;
+  if (!notice?.enabled || !notice.messages || !notice.message.trim()) return null;
   const dated = notice.mode === 'range' || notice.mode === 'rangeOnce';
   if (dated && (today < notice.start || today > notice.end)) return null;
   return notice;
@@ -63,8 +101,8 @@ export class NoticeBoard extends DurableObject {
     return row ? JSON.parse(row.state) : { revision: 0, draft: empty, published: null };
   }
 
-  active() {
-    return currentNotice(this.current().published, koreaDay());
+  feed(screen, version) {
+    return publicFeed(this.current(), screen, version);
   }
 
   update(input) {
@@ -73,18 +111,23 @@ export class NoticeBoard extends DurableObject {
     const deleting = input.action === 'delete';
     const version = deleting ? 'all' : input.version;
     if (!['all', 'latest', 'previous'].includes(version)) return { status: 400 };
+    if (version !== 'all' &&
+        (typeof input.latest !== 'string' || !versionPattern.test(input.latest))) return { status: 400 };
+    state.latest = deleting ? '' : input.latest;
     state.version = version;
     state.result ??= { draft: empty, published: null };
     for (const [slot, data] of [[state, input], [state.result, input.result]]) {
-      const draft = deleting ? empty : readDraft(data ?? {});
+      const draft = deleting ? empty : readDraft(data ?? {}, slot === state);
       if (!draft) return { status: 400 };
+      if (deleting) delete slot.legacyDraft;
+      else if (!slot.draft?.messages && slot.draft?.message) slot.legacyDraft = slot.draft.message;
       // Retain the last published text across edits and withdrawals, never a draft.
       slot.lastMessage ??= slot.published?.message ?? '';
       if (deleting) slot.lastMessage = '';
       if (!draft.enabled || !draft.message) {
         slot.published = null;
       } else if (input.action === 'start') {
-        slot.published = { ...draft, version, id: crypto.randomUUID() };
+        slot.published = { ...draft, version, latest: state.latest, id: crypto.randomUUID() };
         slot.lastMessage = draft.message;
       }
       slot.draft = draft;
@@ -108,18 +151,23 @@ export default {
       url.protocol = 'https:';
       return Response.redirect(url.href, 308);
     }
-    if (url.pathname === '/control/public/subway-master' && request.method === 'GET') {
-      return Response.json({ notice: await env.NOTICES.getByName('subway-master').active() }, { headers });
+    const route = /^\/control\/(public|api)\/(subway-master|swish|sus-in-the-garden|triple-sum-2)$/.exec(url.pathname);
+    if (route?.[1] === 'public' && request.method === 'GET') {
+      const screen = url.searchParams.get('screen') ?? 'home';
+      if (!['home', 'result'].includes(screen)) return reply(400);
+      const version = url.searchParams.get('appVersion') ?? '';
+      const feed = await env.NOTICES.getByName(route[2]).feed(screen, version);
+      return Response.json(feed, { headers: { ...headers, 'Access-Control-Allow-Origin': '*' } });
     }
     const denied = await controlAccess(request, env);
     if (denied) return denied;
-    if (assets.has(url.pathname) && request.method === 'GET') {
-      const [body, type] = assets.get(url.pathname);
+    const assetPath = gamePaths.has(url.pathname) ? '/control' : url.pathname;
+    if (assets.has(assetPath) && request.method === 'GET') {
+      const [body, type] = assets.get(assetPath);
       return new Response(body, { headers: { ...headers, 'Content-Type': type + '; charset=utf-8' } });
     }
-    const route = /^\/control\/api\/(subway-master|swish|sus-in-the-garden)$/.exec(url.pathname);
-    if (!route) return reply(404);
-    const board = env.NOTICES.getByName(route[1]);
+    if (route?.[1] !== 'api') return reply(404);
+    const board = env.NOTICES.getByName(route[2]);
     if (request.method === 'GET') return adminResponse(await board.current());
     if (request.method !== 'POST') return reply(405);
     if (request.headers.get('Origin') !== url.origin ||
