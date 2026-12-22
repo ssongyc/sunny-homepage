@@ -119,6 +119,7 @@ function createEditor(target, title) {
         maxFont: fields.mainMaxFont,
         minFont: fields.mainMinFont,
         bold: fields.mainBold,
+        semiBold: fields.mainSemiBold,
         mode: fields.mode,
         range: [fields.start, fields.end],
         rangeOnce: [fields.onceStart, fields.onceEnd],
@@ -130,6 +131,7 @@ function createEditor(target, title) {
         maxFont: fields.resultMaxFont,
         minFont: fields.resultMinFont,
         bold: fields.resultBold,
+        semiBold: fields.resultSemiBold,
         mode: fields.resultMode,
         range: [fields.resultStart, fields.resultEnd],
         rangeOnce: [fields.resultOnceStart, fields.resultOnceEnd],
@@ -148,7 +150,7 @@ function createEditor(target, title) {
       const enabled = section.enabled.value === "yes";
       section.message.disabled = !enabled;
       section.maxFont.disabled = section.minFont.disabled = !enabled;
-      section.bold.disabled = !enabled;
+      section.bold.disabled = section.semiBold.disabled = !enabled;
       section.minFont.max = section.maxFont.value || "100";
       for (const option of section.mode) option.disabled = !enabled;
       for (const [key, area] of Object.entries(translations[section.id])) {
@@ -192,6 +194,7 @@ function createEditor(target, title) {
       maxFontSize: section.maxFont.value ? section.maxFont.valueAsNumber : undefined,
       minFontSize: section.minFont.value ? section.minFont.valueAsNumber : undefined,
       bold: section.bold.checked,
+      semiBold: section.semiBold.checked,
       enabled: section.enabled.value === "yes",
       mode,
       start: start?.value ?? "",
@@ -209,6 +212,7 @@ function createEditor(target, title) {
     section.maxFont.value = draft.maxFontSize ?? section.maxFont.defaultValue;
     section.minFont.value = draft.minFontSize ?? section.minFont.defaultValue;
     section.bold.checked = draft.bold === true;
+    section.semiBold.checked = draft.semiBold === true;
     section.enabled.value = draft.enabled ? "yes" : "no";
     section.mode.value = draft.mode;
     for (const mode of ["range", "rangeOnce"]) {
@@ -264,7 +268,13 @@ function createEditor(target, title) {
     return { main: readSection(main), result: readSection(result) };
   }
 
-  form.addEventListener("input", () => {
+  form.addEventListener("input", (event) => {
+    if (event.target.type === "checkbox" && event.target.checked) {
+      for (const { bold, semiBold } of sections()) {
+        if (event.target === bold) semiBold.checked = false;
+        if (event.target === semiBold) bold.checked = false;
+      }
+    }
     statusLine.value = "";
     renderOptions();
     if (target === "latest") mirrorLatest();
