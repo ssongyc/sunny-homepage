@@ -164,9 +164,15 @@ textarea {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-input:disabled {
+input:disabled,
+textarea:disabled {
   background: #f6f7f8;
   color: #727981;
+  cursor: not-allowed;
+}
+label:has(input[type="radio"]:disabled) {
+  color: #727981;
+  cursor: not-allowed;
 }
 .actions {
   display: grid;

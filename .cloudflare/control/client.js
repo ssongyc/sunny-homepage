@@ -68,6 +68,7 @@ function createEditor(target, title) {
   columns.append(form);
   let build;
   const translations = {};
+  let copy;
   for (const section of sections()) {
     section.message.hidden = true;
     section.message.readOnly = true;
@@ -87,7 +88,7 @@ function createEditor(target, title) {
       translations[section.id][key] = area;
     }
     if (section.id === "result") {
-      const copy = document.createElement("button");
+      copy = document.createElement("button");
       copy.type = "button";
       copy.textContent = "메인 문구 8개를 결과창으로 복사";
       copy.onclick = () => {
@@ -132,11 +133,17 @@ function createEditor(target, title) {
 
   function renderOptions() {
     publish.disabled = true;
+    copy.disabled = fields.resultEnabled.value !== "yes" ||
+      (target === "previous" && same.checked);
     const rules =
       noticePolicies[selected.dataset.game] ?? noticePolicies.default;
     for (const section of sections()) {
       const lines = section.id === "main" ? rules.mainLines : rules.resultLines;
+      const enabled = section.enabled.value === "yes";
+      section.message.disabled = !enabled;
+      for (const option of section.mode) option.disabled = !enabled;
       for (const [key, area] of Object.entries(translations[section.id])) {
+        area.disabled = !enabled;
         const counter = area.nextElementSibling;
         const policy = rules.limits[key];
         const max = policy[section.id];
@@ -157,11 +164,11 @@ function createEditor(target, title) {
         area.setCustomValidity(error);
       }
       const text = Object.values(localized(section)).join("");
-      const available = section.enabled.value === "yes" && text.trim();
+      const available = enabled && text.trim();
       if (available) publish.disabled = false;
       for (const mode of ["range", "rangeOnce"]) {
         const [start, end] = section[mode];
-        start.disabled = end.disabled = section.mode.value !== mode;
+        start.disabled = end.disabled = !enabled || section.mode.value !== mode;
         start.required = end.required = Boolean(available);
         end.min = available ? start.value : "";
       }
@@ -261,10 +268,9 @@ function createEditor(target, title) {
         button.hidden = locked;
         button.disabled = locked;
       }
-      for (const field of form.querySelectorAll(".row button"))
-        field.disabled = locked;
       for (const field of form.querySelectorAll("textarea[aria-describedby]"))
         field.readOnly = locked;
+      renderOptions();
     },
     reset() {
       form.reset();
