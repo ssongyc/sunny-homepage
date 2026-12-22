@@ -57,7 +57,7 @@ blank or disabled screens withdraw their notice, Start publishes both enabled
 screens with new IDs, Cancel reloads saved fields and Delete clears the selected
 build group. Revision conflicts return 409. All four game editors accept eight translations,
 one {update} token per translation and optional main-to-result copying.
-For Subway Master, both editors count displayed Unicode code points after NFC
+For all four games, both editors count displayed Unicode code points after NFC
 normalization and substitution of the localized {update} label. Korean, Japanese
 and both Chinese variants allow 60 characters on Home and 50 on results.
 English, French, Spanish and German allow 110 and 100 respectively. Both

@@ -93,16 +93,7 @@ function createEditor(target, title) {
     for (const section of sections()) {
       for (const [key, area] of Object.entries(translations[section.id])) {
         const counter = area.nextElementSibling;
-        const policy = selected.dataset.game === 'subway-master' ? subwayLimits[key] : null;
-        counter.hidden = !policy;
-        if (!policy) {
-          area.setCustomValidity('');
-          area.maxLength = section.id === 'main' ? 80 : 240;
-          area.placeholder = section.id === 'main' ? '최대 80자 · 2줄' : '최대 240자 · 4줄';
-          continue;
-        }
-        // Native maxlength counts UTF-16 units and silently clips pasted drafts.
-        area.removeAttribute('maxlength');
+        const policy = noticeLimits[key];
         const max = policy[section.id];
         const count = Array.from(area.value.normalize('NFC').replace('{update}', policy.update)).length;
         area.placeholder = '최대 ' + max + '자 · 2줄';
