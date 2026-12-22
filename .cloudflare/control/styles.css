@@ -258,6 +258,9 @@ textarea:invalid + .notice-count {
   flex-wrap: wrap;
   margin-bottom: 18px;
 }
+#content-mode {
+  flex-basis: 100%;
+}
 #version-options .row {
   display: flex;
   flex-wrap: wrap;

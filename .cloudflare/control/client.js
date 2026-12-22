@@ -1,6 +1,8 @@
 const template = document.querySelector("#notice-form");
 const versionOptions = document.querySelector("#version-options");
 const latest = document.querySelector("#latest");
+const contentMode = document.querySelector("#content-mode");
+const [same, different] = contentMode.querySelectorAll("input");
 const columns = document.querySelector("#columns");
 const statusLine = document.querySelector("output");
 const games = document.querySelector(".games");
@@ -92,6 +94,7 @@ function createEditor(target, title) {
         for (const key of Object.keys(languages))
           translations.result[key].value = translations.main[key].value;
         renderOptions();
+        mirrorLatest();
       };
       group.prepend(copy);
     }
@@ -177,6 +180,18 @@ function createEditor(target, title) {
     };
   }
 
+  function fillSection(section, draft) {
+    section.enabled.value = draft.enabled ? "yes" : "no";
+    for (const [key, area] of Object.entries(translations[section.id]))
+      area.value = draft.messages?.[key] ?? "";
+    section.mode.value = draft.mode;
+    for (const mode of ["range", "rangeOnce"]) {
+      const [start, end] = section[mode];
+      start.value = draft.mode === mode ? draft.start : "";
+      end.value = draft.mode === mode ? draft.end : "";
+    }
+  }
+
   let publication;
   function restore(local) {
     form.reset();
@@ -188,17 +203,7 @@ function createEditor(target, title) {
         (!slot?.draft?.messages ? (slot?.draft?.message ?? "") : "");
       section.message.hidden = !section.message.value;
       const draft = local?.[section.id] ?? slot?.draft;
-      if (draft) {
-        section.enabled.value = draft.enabled ? "yes" : "no";
-        for (const [key, area] of Object.entries(translations[section.id]))
-          area.value = draft.messages?.[key] ?? "";
-        section.mode.value = draft.mode;
-        if (draft.mode === "range" || draft.mode === "rangeOnce") {
-          const [start, end] = section[draft.mode];
-          start.value = draft.start;
-          end.value = draft.end;
-        }
-      }
+      if (draft) fillSection(section, draft);
       const previous = form.querySelector(
         "#" + target + "-" + section.id + "-previous",
       );
@@ -218,21 +223,36 @@ function createEditor(target, title) {
   form.addEventListener("input", () => {
     statusLine.value = "";
     renderOptions();
+    if (target === "latest") mirrorLatest();
   });
   cancel.addEventListener("click", () => {
     statusLine.value = "";
+    if (target === "previous") setLinked(false);
     restore();
+    mirrorLatest();
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (editor.disabled || !event.submitter) return;
     const action = event.submitter.value;
     if (action !== "delete" && !latest.reportValidity()) return;
+    if (action !== "delete" && target === "previous" && same.checked &&
+        !editors.latest.editor.form.reportValidity()) return;
     sync(target, action, event.submitter.textContent);
   });
   return {
     editor,
     read,
+    mirror(draft) {
+      for (const section of sections()) fillSection(section, draft[section.id]);
+      renderOptions();
+    },
+    setReadOnly(locked) {
+      for (const field of form.querySelectorAll('input[type="radio"], .row button'))
+        field.disabled = locked;
+      for (const field of form.querySelectorAll('input[type="date"], textarea[aria-describedby]'))
+        field.readOnly = locked;
+    },
     reset() {
       form.reset();
       noticeStatus.hidden = true;
@@ -257,8 +277,33 @@ const editors = {
 };
 template.remove();
 
+let independentDraft;
+function mirrorLatest() {
+  if (same.checked) editors.previous.mirror(editors.latest.read());
+}
+
+function setLinked(linked, backup) {
+  same.checked = linked;
+  different.checked = !linked;
+  editors.previous.setReadOnly(linked);
+  if (linked) {
+    independentDraft = backup ?? editors.previous.read();
+    mirrorLatest();
+  } else {
+    if (independentDraft) editors.previous.mirror(independentDraft);
+    independentDraft = undefined;
+  }
+}
+
+contentMode.addEventListener("change", () => {
+  statusLine.value = "";
+  setLinked(same.checked);
+});
+
 function snapshot() {
   return {
+    linked: same.checked,
+    independentDraft,
     latest: latest.value,
     builds: Object.fromEntries(
       Object.entries(editors).map(([key, panel]) => [key, panel.read()]),
@@ -284,7 +329,7 @@ async function sync(target, action, label) {
       }
     : {};
   for (const panel of Object.values(editors)) panel.editor.disabled = true;
-  latest.disabled = true;
+  latest.disabled = same.disabled = different.disabled = true;
   for (const game of games.children) game.disabled = true;
   statusLine.value = "";
   try {
@@ -304,6 +349,9 @@ async function sync(target, action, label) {
         live,
       );
     }
+    const linked = local?.linked && !(target === "previous" && action === "delete");
+    independentDraft = undefined;
+    setLinked(Boolean(linked), target === "previous" ? undefined : local?.independentDraft);
     drafts.delete(selected);
     if (label) statusLine.value = label + " ✓";
   } catch (error) {
@@ -311,7 +359,7 @@ async function sync(target, action, label) {
   } finally {
     for (const game of games.children) game.disabled = false;
     for (const panel of Object.values(editors)) panel.editor.disabled = !saved;
-    latest.disabled = !saved;
+    latest.disabled = same.disabled = different.disabled = !saved;
     if (gameAtLocation() !== selected) selectGame(gameAtLocation());
   }
 }
@@ -324,6 +372,7 @@ function selectGame(game) {
   selected.setAttribute("aria-pressed", "true");
   document.title = game.textContent + " | Sunny Innovation Lab";
   saved = null;
+  setLinked(false);
   latest.value = "";
   for (const panel of Object.values(editors)) panel.reset();
   sync();

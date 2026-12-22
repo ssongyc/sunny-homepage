@@ -52,6 +52,10 @@ strictly older releases. Both remain side by side at all widths.
 A game shares one revision
 and release boundary. Only Start applies a changed boundary to both live groups.
 Each side keeps its own messages, schedules, publication IDs and history.
+The default mode edits each side independently. Matching content mirrors the
+latest editor's translations, enabled flags and schedule into the read-only
+previous editor. Switching back restores its separate draft unless that side
+was saved, published, deleted or reset. Save and Start still act per side.
 Only these two targets accept edits. Starting a targeted notice replaces
 any legacy all-version publication. Drafts remain separate.
 Save stores drafts,

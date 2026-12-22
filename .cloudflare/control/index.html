@@ -81,6 +81,16 @@
               한국 시간 기준 · 입력한 언어만 표시 · 스토어 링크는 {update}로
               입력
             </p>
+            <div class="choices" id="content-mode" role="radiogroup" aria-label="버전별 공지 내용">
+              <label>
+                <input type="radio" name="content-mode" value="same" disabled />
+                최신 버전과 이전 버전들 내용이 같음
+              </label>
+              <label>
+                <input type="radio" name="content-mode" value="different" checked disabled />
+                최신 버전과 이전 버전들 내용이 다름
+              </label>
+            </div>
           </div>
           <div class="row" role="group" aria-labelledby="main-label">
             <strong id="main-label">메인 페이지 공지</strong>
