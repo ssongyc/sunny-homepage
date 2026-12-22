@@ -152,7 +152,7 @@ function createEditor(target, title) {
     event.preventDefault();
     if (editor.disabled || !event.submitter) return;
     const action = event.submitter.value;
-    if (action !== 'delete' && !all.checked && !latest.reportValidity()) return;
+    if (action !== 'delete' && target !== 'all' && !latest.reportValidity()) return;
     sync(target, action, event.submitter.textContent);
   });
   return { form, editor, read, reset() {
@@ -168,17 +168,15 @@ function createEditor(target, title) {
 }
 
 const editors = {
-  latest: createEditor('latest', '최신 빌드'),
-  previous: createEditor('previous', '이전 빌드'),
+  latest: createEditor('latest', '최신 버전'),
+  previous: createEditor('previous', '이전 버전들'),
   all: createEditor('all', '모든 버전들')
 };
 template.remove();
 
 function showColumns() {
-  editors.latest.form.hidden = editors.previous.form.hidden = all.checked;
   editors.all.form.hidden = !all.checked;
-  latest.disabled = all.checked || !saved;
-  columns.classList.toggle('single', all.checked);
+  latest.disabled = !saved;
 }
 all.addEventListener('change', showColumns);
 
