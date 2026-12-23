@@ -48,6 +48,78 @@ function scheduleValue(value, isEnd, now) {
   return new Date(midnight + (isEnd ? 86400000 : 0)).toISOString().slice(0, 16);
 }
 
+// Keep the date picker native; the browser's datetime popup cannot order its time columns.
+function schedulePicker(date, id) {
+  const label = date.parentElement;
+  const name = date.getAttribute("aria-label");
+  const row = document.createElement("div");
+  row.className = "schedule-picker";
+  label.replaceWith(row);
+  date.type = "date";
+  date.max = "9999-12-31";
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  const popup = document.createElement("div");
+  popup.id = id;
+  popup.className = "time-options";
+  popup.popover = "auto";
+  trigger.popoverTargetElement = popup;
+  row.append(date, trigger, label.lastChild, popup);
+
+  const pad = (n) => String(n).padStart(2, "0");
+  const lists = [
+    Array.from({ length: 12 }, (_, i) => pad(i + 1)),
+    Array.from({ length: 60 }, (_, i) => pad(i)),
+    ["AM", "PM"],
+  ];
+  const selects = lists.map((values, i) => {
+    const select = document.createElement("select");
+    select.size = 5;
+    select.setAttribute("aria-label", name + " " + ["시", "분", "AM/PM"][i]);
+    popup.append(select);
+    return select;
+  });
+  let time;
+  function display(value) {
+    time = value;
+    const [hour, minute] = value.split(":");
+    trigger.textContent = pad(Number(hour) % 12 || 12) + ":" + minute +
+      (Number(hour) < 12 ? " AM" : " PM");
+    trigger.setAttribute("aria-label", name + " " + trigger.textContent);
+  }
+  popup.addEventListener("beforetoggle", (event) => {
+    if (event.newState !== "open") return;
+    const selected = trigger.textContent.split(/[: ]/);
+    selects.forEach((select, i) => {
+      const values = lists[i];
+      const first = values.indexOf(selected[i]);
+      const ordered = values.slice(first).concat(values.slice(0, first));
+      select.replaceChildren(...ordered.map((v) => new Option(v, v)));
+      select.selectedIndex = 0;
+    });
+  });
+  popup.addEventListener("toggle", () => {
+    if (!popup.matches(":popover-open")) return;
+    const box = trigger.getBoundingClientRect();
+    popup.style.left = Math.max(0, Math.min(box.left, innerWidth - popup.offsetWidth)) + "px";
+    popup.style.top = (box.bottom + popup.offsetHeight <= innerHeight
+      ? box.bottom : Math.max(0, box.top - popup.offsetHeight)) + "px";
+    for (const select of selects) select.scrollTop = 0;
+  });
+  popup.addEventListener("input", () => {
+    const [hour, minute, period] = selects.map((select) => select.value);
+    display(pad(Number(hour) % 12 + (period === "PM" ? 12 : 0)) + ":" + minute);
+  });
+  return {
+    date, trigger,
+    get value() { return date.value ? date.value + "T" + time : ""; },
+    set value(value) {
+      date.value = value.slice(0, 10);
+      display(value.slice(11));
+    },
+  };
+}
+
 function createEditor(target, title) {
   const form = template.cloneNode(true);
   form.id = target + "-form";
@@ -77,6 +149,9 @@ function createEditor(target, title) {
   }
   for (const row of form.querySelectorAll("[data-preview]")) row.hidden = false;
   columns.append(form);
+  const dates = {};
+  for (const date of form.querySelectorAll('input[type="datetime-local"]'))
+    dates[date.name] = schedulePicker(date, target + "-" + date.name + "-time");
   let build;
   const translations = {};
   let copy;
@@ -132,8 +207,8 @@ function createEditor(target, title) {
         bold: fields.mainBold,
         semiBold: fields.mainSemiBold,
         mode: fields.mode,
-        range: [fields.start, fields.end],
-        rangeOnce: [fields.onceStart, fields.onceEnd],
+        range: [dates.start, dates.end],
+        rangeOnce: [dates.onceStart, dates.onceEnd],
       },
       {
         id: "result",
@@ -144,8 +219,8 @@ function createEditor(target, title) {
         bold: fields.resultBold,
         semiBold: fields.resultSemiBold,
         mode: fields.resultMode,
-        range: [fields.resultStart, fields.resultEnd],
-        rangeOnce: [fields.resultOnceStart, fields.resultOnceEnd],
+        range: [dates.resultStart, dates.resultEnd],
+        rangeOnce: [dates.resultOnceStart, dates.resultOnceEnd],
       },
     ];
   }
@@ -190,11 +265,15 @@ function createEditor(target, title) {
       if (available) publish.disabled = false;
       for (const mode of ["range", "rangeOnce"]) {
         const [start, end] = section[mode];
-        start.disabled = end.disabled = !enabled || section.mode.value !== mode;
-        start.required = end.required = Boolean(available);
-        end.min = available && start.value
-          ? new Date(Date.parse(start.value + "Z") + 60000).toISOString().slice(0, 16)
-          : "";
+        for (const picker of [start, end]) {
+          picker.date.disabled = picker.trigger.disabled = !enabled || section.mode.value !== mode;
+          picker.date.required = Boolean(available);
+        }
+        // An earlier or equal clock time requires an end date at least one day later.
+        end.date.min = available && start.date.value && end.date.value &&
+          end.value.slice(11) <= start.value.slice(11)
+          ? new Date(start.date.valueAsNumber + 86400000).toISOString().slice(0, 10)
+          : available ? start.date.value : "";
       }
     }
   }
