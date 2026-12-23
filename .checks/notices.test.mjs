@@ -59,7 +59,14 @@ test("notice editor and save API enforce language and line limits by game", asyn
       const latin = ["en", "fr", "es", "de"].includes(key);
       for (const section of ["main", "result"]) {
         const home = section === "main";
-        const [main, result] = latin ? [110, 100] : [60, 50];
+        const [main, result] =
+          game === "subway-master"
+            ? latin
+              ? [150, 130]
+              : [80, 70]
+            : latin
+              ? [110, 100]
+              : [60, 50];
         const limit = home ? main : result;
         const lines = 2;
         assert.equal(rules.limits[key][section], limit);

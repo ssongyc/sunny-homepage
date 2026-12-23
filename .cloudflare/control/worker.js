@@ -37,7 +37,14 @@ const noticeLimits = {
   es: { main: 110, result: 100, update: "Actualiza" },
   de: { main: 110, result: 100, update: "Aktualisiere" },
 };
+const subwayLimits = Object.fromEntries(
+  Object.entries(noticeLimits).map(([key, { update }]) => {
+    const cjk = ["ko", "ja", "zhHans", "zhHant"].includes(key);
+    return [key, { main: cjk ? 80 : 150, result: cjk ? 70 : 130, update }];
+  }),
+);
 const noticePolicies = {
+  "subway-master": { mainLines: 2, resultLines: 2, limits: subwayLimits },
   default: { mainLines: 2, resultLines: 2, limits: noticeLimits },
 };
 const versionPattern = /^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/;

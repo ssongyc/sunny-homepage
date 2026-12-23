@@ -75,9 +75,11 @@ keep the other group's publication and ID. Revision conflicts return 409.
 All four game editors accept eight translations,
 one {update} token per translation and optional main-to-result copying.
 For all four games, both editors count displayed Unicode code points after NFC
-normalization and substitution of the localized {update} label. Korean, Japanese
-and both Chinese variants allow 60 characters on Home and 50 on Result.
-English, French, Spanish and German allow 110 and 100 respectively.
+normalization and substitution of the localized {update} label.
+Subway Master allows 80 characters on Home and 70 on Result for Korean,
+Japanese and both Chinese variants, or 150 and 130 for English, French,
+Spanish and German. The other three games retain 60/50 and 110/100
+respectively. Subway Master's two leaderboard endpoints forward font settings.
 Both screens allow two lines in all four games' editors and save APIs.
 German is editor-only for the current seven-language Triple Sum 2 app.
 Older Triple Sum 2 app versions can reject Home messages over 80 UTF-16
@@ -392,10 +394,9 @@ local fixtures only; it does not contact GA4, Drive, or a deployed Worker.
 The notice test checks the editor policy and submits 320 local save requests
 across four games, eight translations and two screens. It exercises exact
 limits, excess text, NFC, emoji, line breaks and duplicate update tokens.
-All four games use the same expectations, including Triple Sum 2. Home and
-Result each allow two lines. The respective limits are 60 and 50 characters
-for Korean, Japanese and both Chinese variants, and 110 and 100 for English,
-French, Spanish and German. All 320 cases passed after removing the obsolete
+The checks distinguish Subway Master's expanded limits from the other
+three games. Home and Result each allow two lines. In the earlier run,
+all 320 cases passed after removing the obsolete
 Triple Sum 2 exception.
 The SQL binding is a stub. This test does not verify production persistence.
 
