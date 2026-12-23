@@ -116,9 +116,11 @@
                 <label><input type="checkbox" name="mainBold" />볼드처리</label>
                 <label><input type="checkbox" name="mainSemiBold" />세미볼드처리</label>
               </div>
-              <div class="font-color">
-                <label>폰트색상<input type="color" name="mainColor" /></label>
-                <label><input type="checkbox" name="mainDefaultColor" checked />앱 기본색</label>
+              <div class="font-color" role="radiogroup" aria-label="메인 페이지 폰트색상">
+                <strong>폰트색상</strong>
+                <label><input type="radio" name="mainColor" value="" checked />앱 기본색</label>
+                <span class="color-name"></span>
+                <div class="swatches"></div>
               </div>
               <div class="previous" id="main-previous" hidden>
                 <strong>이전 공지</strong>
@@ -232,9 +234,11 @@
                 <label><input type="checkbox" name="resultBold" />볼드처리</label>
                 <label><input type="checkbox" name="resultSemiBold" />세미볼드처리</label>
               </div>
-              <div class="font-color">
-                <label>폰트색상<input type="color" name="resultColor" /></label>
-                <label><input type="checkbox" name="resultDefaultColor" checked />앱 기본색</label>
+              <div class="font-color" role="radiogroup" aria-label="결과창 폰트색상">
+                <strong>폰트색상</strong>
+                <label><input type="radio" name="resultColor" value="" checked />앱 기본색</label>
+                <span class="color-name"></span>
+                <div class="swatches"></div>
               </div>
               <div class="previous" id="result-previous" hidden>
                 <strong>이전 공지</strong>

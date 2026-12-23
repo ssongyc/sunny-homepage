@@ -122,6 +122,27 @@ function schedulePicker(date, id) {
   };
 }
 
+const fontPalette = new Map([
+  ["#e53935", "빨강"], ["#ff8000", "주황"], ["#16833c", "초록"],
+  ["#303f9f", "남색"], ["#8e24aa", "보라"],
+  ["#424242", "어두운 회색"], ["#808080", "회색"], ["#d3d3d3", "밝은 회색"],
+  ["#ffffff", "흰색"], ["#000000", "검은색"],
+  ["#fff59d", "연한 노랑"], ["#ffff00", "노랑"], ["#f9b900", "진한 노랑"],
+  ["#90caf9", "연한 파랑"], ["#1565ff", "파랑"], ["#003b8e", "진한 파랑"],
+]);
+
+function addSwatch(group, value, name) {
+  const radio = document.createElement("input");
+  radio.type = "radio";
+  radio.name = group.querySelector("input").name;
+  radio.value = value;
+  radio.title = name;
+  radio.setAttribute("aria-label", name);
+  radio.style.backgroundColor = value;
+  group.querySelector(".swatches").append(radio);
+  return radio;
+}
+
 function createEditor(target, title) {
   const form = template.cloneNode(true);
   const statusLine = form.querySelector("output");
@@ -153,6 +174,9 @@ function createEditor(target, title) {
   }
   for (const row of form.querySelectorAll("[data-preview]")) row.hidden = false;
   columns.append(form);
+  for (const group of form.querySelectorAll(".font-color")) {
+    for (const [value, name] of fontPalette) addSwatch(group, value, name);
+  }
   const dates = {};
   for (const date of form.querySelectorAll('input[type="datetime-local"]'))
     dates[date.name] = schedulePicker(date, target + "-" + date.name + "-time");
@@ -212,7 +236,6 @@ function createEditor(target, title) {
         bold: fields.mainBold,
         semiBold: fields.mainSemiBold,
         color: fields.mainColor,
-        defaultColor: fields.mainDefaultColor,
         mode: fields.mode,
         range: [dates.start, dates.end],
         rangeOnce: [dates.onceStart, dates.onceEnd],
@@ -226,7 +249,6 @@ function createEditor(target, title) {
         bold: fields.resultBold,
         semiBold: fields.resultSemiBold,
         color: fields.resultColor,
-        defaultColor: fields.resultDefaultColor,
         mode: fields.resultMode,
         range: [dates.resultStart, dates.resultEnd],
         rangeOnce: [dates.resultOnceStart, dates.resultOnceEnd],
@@ -245,7 +267,10 @@ function createEditor(target, title) {
       section.message.disabled = !enabled;
       section.maxFont.disabled = section.minFont.disabled = !enabled;
       section.bold.disabled = section.semiBold.disabled = !enabled;
-      section.color.disabled = section.defaultColor.disabled = !enabled;
+      for (const radio of section.color) radio.disabled = !enabled;
+      const group = section.color[0].closest(".font-color");
+      group.querySelector(".color-name").textContent =
+        fontPalette.get(section.color.value) ?? section.color.value;
       section.minFont.max = section.maxFont.value || "100";
       for (const option of section.mode) option.disabled = !enabled;
       for (const [key, area] of Object.entries(translations[section.id])) {
@@ -300,7 +325,7 @@ function createEditor(target, title) {
       minFontSize: section.minFont.value ? section.minFont.valueAsNumber : undefined,
       bold: section.bold.checked,
       semiBold: section.semiBold.checked,
-      fontColor: section.defaultColor.checked ? undefined : section.color.value,
+      fontColor: section.color.value || undefined,
       enabled: section.enabled.value === "yes",
       mode,
       start: start?.value ?? "",
@@ -319,8 +344,12 @@ function createEditor(target, title) {
     section.minFont.value = draft.minFontSize ?? (draft.range ? "" : section.minFont.defaultValue);
     section.bold.checked = draft.bold === true;
     section.semiBold.checked = draft.semiBold === true;
-    section.defaultColor.checked = !draft.fontColor;
-    section.color.value = draft.fontColor ?? "#000000";
+    const group = section.color[0].closest(".font-color");
+    group.querySelector(".legacy-color")?.remove();
+    const color = draft.fontColor?.toLowerCase() ?? "";
+    if (color && !fontPalette.has(color))
+      addSwatch(group, color, color).classList.add("legacy-color");
+    section.color.value = color;
     section.enabled.value = draft.enabled ? "yes" : "no";
     section.mode.value = draft.mode;
     const now = Date.now();
@@ -380,11 +409,6 @@ function createEditor(target, title) {
   }
 
   form.addEventListener("input", (event) => {
-    if (event.target.type === "color") {
-      for (const { color, defaultColor } of sections()) {
-        if (event.target === color) defaultColor.checked = false;
-      }
-    }
     if (event.target.type === "checkbox" && event.target.checked) {
       for (const { bold, semiBold } of sections()) {
         if (event.target === bold) semiBold.checked = false;
