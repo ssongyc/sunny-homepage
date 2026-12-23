@@ -329,8 +329,11 @@ textarea:invalid + .notice-count {
 .font-color {
   align-items: center;
 }
-.swatches {
+.swatch-row {
   flex-basis: 100%;
+  min-width: 0;
+}
+.swatches {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
   gap: 8px;
