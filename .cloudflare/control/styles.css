@@ -133,7 +133,7 @@ input[type="radio"] {
   margin: 0;
   flex: none;
 }
-input[type="date"],
+input[type="datetime-local"],
 textarea,
 button {
   font: inherit;
@@ -356,7 +356,12 @@ textarea:invalid + .notice-count {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
   }
-  #columns input[type="date"] {
+  #columns .dates label:has(input[type="datetime-local"]) {
+    flex-wrap: wrap;
+    gap: 4px;
+    max-width: 100%;
+  }
+  #columns input[type="datetime-local"] {
     width: 100%;
     min-width: 0;
     padding-inline: 2px;

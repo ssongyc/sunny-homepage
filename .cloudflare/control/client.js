@@ -37,6 +37,17 @@ const languages = {
   de: "Deutsch",
 };
 
+function scheduleValue(value, isEnd, now) {
+  if (!value) {
+    const day = new Date(now + 9 * 3600000 + (isEnd ? 3 : 0) * 86400000);
+    return day.toISOString().slice(0, 10) + (isEnd ? "T23:00" : "T01:00");
+  }
+  if (value.length !== 10) return value;
+  // Legacy end dates included the entire last day.
+  const midnight = Date.parse(value + "T00:00:00Z");
+  return new Date(midnight + (isEnd ? 86400000 : 0)).toISOString().slice(0, 16);
+}
+
 function createEditor(target, title) {
   const form = template.cloneNode(true);
   form.id = target + "-form";
@@ -181,7 +192,9 @@ function createEditor(target, title) {
         const [start, end] = section[mode];
         start.disabled = end.disabled = !enabled || section.mode.value !== mode;
         start.required = end.required = Boolean(available);
-        end.min = available ? start.value : "";
+        end.min = available && start.value
+          ? new Date(Date.parse(start.value + "Z") + 60000).toISOString().slice(0, 16)
+          : "";
       }
     }
   }
@@ -215,10 +228,11 @@ function createEditor(target, title) {
     section.semiBold.checked = draft.semiBold === true;
     section.enabled.value = draft.enabled ? "yes" : "no";
     section.mode.value = draft.mode;
+    const now = Date.now();
     for (const mode of ["range", "rangeOnce"]) {
       const [start, end] = section[mode];
-      start.value = draft.mode === mode ? draft.start : "";
-      end.value = draft.mode === mode ? draft.end : "";
+      start.value = scheduleValue(draft.mode === mode && draft.start, false, now);
+      end.value = scheduleValue(draft.mode === mode && draft.end, true, now);
     }
   }
 
@@ -254,7 +268,9 @@ function createEditor(target, title) {
         ?.closest("label")
         ?.textContent.replace(/\s+/g, " ")
         .trim();
-      const dates = posted?.start && posted.end ? posted.start + " – " + posted.end : "";
+      const dates = posted?.start && posted.end
+        ? posted.start.replace("T", " ") + " – " + posted.end.replace("T", " ")
+        : "";
       previous.querySelector("p").textContent = [text, modeLabel, dates]
         .filter(Boolean)
         .join("\n");

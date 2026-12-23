@@ -25,6 +25,16 @@ function validDay(value) {
   );
 }
 
+function scheduleTime(value, isEnd = false) {
+  if (validDay(value)) {
+    // Date-only notices include the entire last day in Korea.
+    return Date.parse(value + "T00:00:00+09:00") + (isEnd ? 86400000 : 0);
+  }
+  if (typeof value !== "string" || !validDay(value.slice(0, 10)) ||
+      !/^T([01]\d|2[0-3]):[0-5]\d$/.test(value.slice(10))) return NaN;
+  return Date.parse(value + ":00+09:00");
+}
+
 const languageKeys = ["ko", "en", "ja", "zhHans", "zhHant", "fr", "es", "de"];
 // The editor receives this same table. Count the localized store link as displayed.
 const noticeLimits = {
@@ -71,8 +81,9 @@ function publicFeed(state, screen, version, latest) {
   let refreshAfterMs = null;
   if (item.mode === "range" || item.mode === "rangeOnce") {
     const now = Date.now();
-    const start = Date.parse(item.start + "T00:00:00+09:00");
-    const end = Date.parse(item.end + "T00:00:00+09:00") + 86400000;
+    const start = scheduleTime(item.start);
+    const end = scheduleTime(item.end, true);
+    if (!(start < end)) return none;
     if (now < start) return { ...none, refreshAfterMs: start - now };
     if (now >= end) return none;
     refreshAfterMs = end - now;
@@ -134,11 +145,13 @@ function readDraft(input, home, policy) {
   )
     return null;
   const range = mode === "range" || mode === "rangeOnce";
+  const startTime = scheduleTime(start);
+  const endTime = scheduleTime(end, true);
   if (
     range &&
     enabled &&
     message.trim() &&
-    (!validDay(start) || !validDay(end) || end < start)
+    !(startTime < endTime)
   )
     return null;
   return {
@@ -150,21 +163,17 @@ function readDraft(input, home, policy) {
     enabled,
     message,
     mode,
-    start: range && validDay(start) ? start : "",
-    end: range && validDay(end) ? end : "",
+    start: range && Number.isFinite(startTime) ? start : "",
+    end: range && Number.isFinite(endTime) ? end : "",
   };
 }
 
-function currentNotice(notice, today) {
+function currentNotice(notice, now) {
   if (!notice?.enabled || !notice.messages || !notice.message.trim())
     return null;
   const dated = notice.mode === "range" || notice.mode === "rangeOnce";
-  if (dated && (today < notice.start || today > notice.end)) return null;
+  if (dated && !(scheduleTime(notice.start) <= now && now < scheduleTime(notice.end, true))) return null;
   return notice;
-}
-
-function koreaDay() {
-  return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 }
 
 const targets = ["latest", "previous", "all"];
@@ -211,10 +220,10 @@ function splitBoard(old) {
 }
 
 function adminResponse(state) {
-  const today = koreaDay();
+  const now = Date.now();
   for (const build of Object.values(state.builds)) {
     build.active = [build.published, build.result.published].some((notice) =>
-      currentNotice(notice, today),
+      currentNotice(notice, now),
     );
   }
   return Response.json(state, { headers });

@@ -93,7 +93,10 @@ maximum of 17 and a minimum of 11 when no values are saved. The active feed expo
 The optional flags `bold` and `semiBold` are mutually exclusive per screen
 and version. Both default to unchecked. Rendering requires app support.
 Latest matches exactly and previous matches strictly older versions.
-Range dates include both days in Korea. Once and rangeOnce are per device and
+Both range modes use Korean time, from the selected start minute up to but
+not including the end minute. Defaults are today at 01:00 and three days
+later at 23:00 KST. Legacy date-only ranges include the entire final day.
+Once and rangeOnce are per device and
 screen. Missing translations are not displayed.
 
 The game IDs are `subway-master`, `swish`, `sus-in-the-garden` and `triple-sum-2`.
