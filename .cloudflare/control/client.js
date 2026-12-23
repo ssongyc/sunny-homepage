@@ -271,7 +271,10 @@ function createEditor(target, title) {
       const group = section.color[0].closest(".font-color");
       group.querySelector(".color-name").textContent =
         fontPalette.get(section.color.value) ?? section.color.value;
-      section.minFont.max = section.maxFont.value || "100";
+      const [lower, upper] = (section.id === "main" && rules.mainFont) || [1, 100];
+      section.minFont.min = section.maxFont.min = String(lower);
+      section.maxFont.max = String(upper);
+      section.minFont.max = String(Math.min(upper, section.maxFont.value || upper));
       for (const option of section.mode) option.disabled = !enabled;
       for (const [key, area] of Object.entries(translations[section.id])) {
         area.disabled = !enabled;
@@ -383,6 +386,13 @@ function createEditor(target, title) {
         savedDraft?.enabled !== false;
       const draft = local?.[section.id] ?? (usePosted ? posted : savedDraft);
       if (draft) fillSection(section, draft);
+      const bounds = noticePolicies[selected.dataset.game]?.mainFont;
+      if (section.id === "main" && bounds && !local?.main) {
+        const [lower, upper] = bounds;
+        const clamp = (size) => Math.min(upper, Math.max(lower, size));
+        section.minFont.value = clamp(draft?.minFontSize ?? lower);
+        section.maxFont.value = clamp(draft?.maxFontSize ?? upper);
+      }
       const previous = form.querySelector(
         "#" + target + "-" + section.id + "-previous",
       );

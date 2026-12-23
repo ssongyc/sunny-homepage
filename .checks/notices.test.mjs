@@ -75,15 +75,19 @@ test("notice editor and save API enforce language and line limits by game", asyn
           "🎉e\u0301" +
           "x".repeat(limit - rules.limits[key].update.length - 2) +
           "{update}";
-        for (const [value, status] of [
+        for (const [value, status, font] of [
           [text, 200],
+          [text, 200, { minFontSize: 10, maxFontSize: 15 }],
+          [text, 200, { minFontSize: 10.5, maxFontSize: 14.5 }],
+          [text, home && game === "subway-master" ? 400 : 200, { minFontSize: 9.5 }],
+          [text, home && game === "subway-master" ? 400 : 200, { maxFontSize: 15.5 }],
           [text + "x", 400],
           ["x\n".repeat(lines - 1) + "x", 200],
           ["x\n".repeat(lines) + "x", 400],
           ["{update}{update}", 400],
         ]) {
           const empty = { enabled: true, mode: "continuous", messages: {} };
-          const draft = { ...empty, messages: { [key]: value } };
+          const draft = { ...empty, ...font, messages: { [key]: value } };
           const body = {
             action: "save",
             version: "latest",

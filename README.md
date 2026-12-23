@@ -84,7 +84,9 @@ Older Triple Sum 2 app versions can reject Home messages over 80 UTF-16
 units or two lines. Copying keeps the whole draft. Shorten over-limit
 fields before saving or publishing. Existing publications remain unchanged.
 For targeted publications enter the reference release as major.minor.patch.
-Each screen and version independently accepts optional font bounds from 1
+Subway Master main notices use 10–15 in half-unit steps for both version groups.
+The editor bounds existing values on display without saving or republishing.
+Result notices and other games accept optional font bounds from 1
 to 100 in increments of 0.5. The editor defaults to a
 maximum of 17 and a minimum of 11 when no values are saved. The active feed exposes
 `maxFontSize` and `minFontSize` alongside `notice` only when configured.

@@ -54,7 +54,7 @@ const subwayLimits = Object.fromEntries(
   }),
 );
 const noticePolicies = {
-  "subway-master": { mainLines: 2, resultLines: 2, limits: subwayLimits },
+  "subway-master": { mainLines: 2, resultLines: 2, limits: subwayLimits, mainFont: [10, 15] },
   default: { mainLines: 2, resultLines: 2, limits: noticeLimits },
 };
 const versionPattern = /^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/;
@@ -109,8 +109,9 @@ function readDraft(input, home, policy) {
   if (input.fontColor !== undefined &&
       (typeof input.fontColor !== "string" || !/^#[0-9a-f]{6}$/i.test(input.fontColor)))
     return null;
+  const [lower, upper] = (home && policy.mainFont) || [1, 100];
   for (const size of [minFontSize, maxFontSize]) {
-    if (size !== undefined && (typeof size !== "number" || !Number.isInteger(size * 2) || size < 1 || size > 100))
+    if (size !== undefined && (typeof size !== "number" || !Number.isInteger(size * 2) || size < lower || size > upper))
       return null;
   }
   if (minFontSize !== undefined && maxFontSize !== undefined && minFontSize > maxFontSize)
