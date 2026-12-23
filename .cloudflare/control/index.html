@@ -24,6 +24,16 @@
         </form>
       </div>
     </header>
+    <dialog id="reauth" class="login" aria-labelledby="reauth-title">
+      <form method="post" action="/control/login">
+        <p id="reauth-title">로그인이 만료되었습니다. 다시 로그인해 주세요.</p>
+        <label for="reauth-password">비밀번호</label>
+        <input id="reauth-password" type="password" name="password"
+          autocomplete="current-password" maxlength="128" required autofocus />
+        <p role="alert" hidden></p>
+        <button type="submit">재로그인</button>
+      </form>
+    </dialog>
     <main class="dashboard">
       <h1>Subway Master</h1>
       <div class="games" role="group" aria-label="게임" hidden>

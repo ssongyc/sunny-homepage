@@ -155,7 +155,11 @@ export async function controlAccess(request, env) {
       .replaceAll("+", "-")
       .replaceAll("/", "_")
       .replaceAll("=", "");
-    return redirect(payload + "." + encoded, ttl, destination);
+    const signedIn = redirect(payload + "." + encoded, ttl, destination);
+    if (request.headers.get("X-Control-Reauth") === "1") {
+      return response(204, null, { "Set-Cookie": signedIn.headers.get("Set-Cookie") });
+    }
+    return signedIn;
   }
   if (await validSession(request, key, now)) return null;
   if (

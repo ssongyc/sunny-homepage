@@ -522,6 +522,45 @@ function snapshot() {
   };
 }
 
+const reauth = document.querySelector("#reauth");
+const loginForm = reauth.querySelector("form");
+const password = loginForm.elements.password;
+const loginButton = loginForm.querySelector("button");
+const loginError = loginForm.querySelector('[role="alert"]');
+
+reauth.addEventListener("cancel", (event) => event.preventDefault());
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (loginButton.disabled) return;
+  loginButton.disabled = true;
+  loginError.hidden = true;
+  password.removeAttribute("aria-invalid");
+  const body = new URLSearchParams({ password: password.value });
+  password.value = "";
+  password.disabled = true;
+  try {
+    const response = await fetch(loginForm.action, {
+      method: "POST",
+      headers: { "X-Control-Reauth": "1" },
+      body,
+      redirect: "error",
+    });
+    if (response.status !== 204) {
+      if (response.status === 401) password.setAttribute("aria-invalid", "true");
+      throw new Error("HTTP " + response.status);
+    }
+    reauth.close();
+    // Reload only an interrupted initial read. Never replay a notice action.
+    if (!saved) await sync();
+  } catch (error) {
+    loginError.textContent = error.message;
+    loginError.hidden = false;
+  } finally {
+    password.disabled = loginButton.disabled = false;
+    if (reauth.open) password.focus();
+  }
+});
+
 async function sync(target, action, label) {
   const statusLine = action ? editors[target].statusLine : loadStatus;
   const local = action ? snapshot() : drafts.get(selected);
@@ -548,6 +587,12 @@ async function sync(target, action, label) {
       "/control/api/" + selected.dataset.game,
       options,
     );
+    if (response.status === 401) {
+      loginError.hidden = true;
+      password.removeAttribute("aria-invalid");
+      if (!reauth.open) reauth.showModal();
+      return;
+    }
     if (!response.ok) throw new Error("HTTP " + response.status);
     saved = await response.json();
     latest.value = local?.latest ?? saved.latest;

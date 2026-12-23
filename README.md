@@ -47,6 +47,9 @@ this Worker. preview.jsonc is isolated and has no public routes.
 
 Admin login uses an eight-hour signed, HTTPS-only HttpOnly cookie scoped to
 /control. Drafts and publications are isolated by game and build group.
+An API 401 opens an in-page sign-in dialog. Reauthentication preserves both
+editors in memory and loads the selected game if its initial read failed.
+It never resubmits a notice action. Reloading the tab discards unsaved edits.
 The left editor targets the exact latest release and the right editor targets
 strictly older releases. Both remain side by side at all widths.
 A game shares one revision
