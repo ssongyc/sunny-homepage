@@ -90,6 +90,8 @@ maximum of 17 and a minimum of 11 when no values are saved. The active feed expo
 `maxFontSize` and `minFontSize` alongside `notice` only when configured.
 The optional flags `bold` and `semiBold` are mutually exclusive per screen
 and version. Both default to unchecked. Rendering requires app support.
+Each notice can specify an optional `fontColor` in `#RRGGBB` format.
+The editor omits it when the app default color is selected.
 Latest matches exactly and previous matches strictly older versions.
 Both range modes use Korean time, from the selected start minute up to but
 not including the end minute. Defaults are today at 01:00 and three days

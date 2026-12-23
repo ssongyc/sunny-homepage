@@ -314,16 +314,33 @@ textarea:invalid + .notice-count {
   flex-wrap: wrap;
   margin-bottom: 18px;
 }
+.font-color,
 .font-range {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
   margin-bottom: 12px;
 }
+.font-color label,
 .font-range label {
   flex-wrap: wrap;
   gap: 6px;
 }
+.font-color input[type="color"] {
+  width: 5em;
+  height: 44px;
+  font: inherit;
+  padding: 3px;
+  border: 1px solid #c8cfd6;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+}
+.font-color input[type="color"]:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+.font-color input[type="checkbox"],
 .font-range input[type="checkbox"] {
   width: 18px;
   height: 18px;

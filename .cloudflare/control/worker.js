@@ -94,6 +94,7 @@ function publicFeed(state, screen, version, latest) {
     minFontSize: item.minFontSize,
     bold: item.bold,
     semiBold: item.semiBold,
+    fontColor: item.fontColor,
     refreshAfterMs,
     id: item.id,
     once: item.mode === "once" || item.mode === "rangeOnce",
@@ -105,6 +106,9 @@ function readDraft(input, home, policy) {
   if (input.bold !== undefined && typeof input.bold !== "boolean") return null;
   if (input.semiBold !== undefined && typeof input.semiBold !== "boolean") return null;
   if (input.bold && input.semiBold) return null;
+  if (input.fontColor !== undefined &&
+      (typeof input.fontColor !== "string" || !/^#[0-9a-f]{6}$/i.test(input.fontColor)))
+    return null;
   for (const size of [minFontSize, maxFontSize]) {
     if (size !== undefined && (typeof size !== "number" || !Number.isInteger(size * 2) || size < 1 || size > 100))
       return null;
@@ -160,6 +164,7 @@ function readDraft(input, home, policy) {
     minFontSize,
     bold: input.bold,
     semiBold: input.semiBold,
+    fontColor: input.fontColor,
     enabled,
     message,
     mode,
