@@ -131,6 +131,16 @@ const fontPalette = new Map([
   ["#90caf9", "연한 파랑"], ["#1565ff", "파랑"], ["#003b8e", "진한 파랑"],
 ]);
 
+const boxPalette = new Map(
+  Array.from(fontPalette, ([value, name]) =>
+    value === "#303f9f" ? ["#a0968b", "#A0968B"] : [value, name],
+  ),
+);
+
+function paletteFor(group) {
+  return group.querySelector('input[value="none"]') ? boxPalette : fontPalette;
+}
+
 function addSwatch(group, value, name) {
   const radio = document.createElement("input");
   radio.type = "radio";
@@ -175,7 +185,7 @@ function createEditor(target, title) {
   for (const row of form.querySelectorAll("[data-preview]")) row.hidden = false;
   columns.append(form);
   for (const group of form.querySelectorAll(".font-color")) {
-    for (const [value, name] of fontPalette) addSwatch(group, value, name);
+    for (const [value, name] of paletteFor(group)) addSwatch(group, value, name);
   }
   const dates = {};
   for (const date of form.querySelectorAll('input[type="datetime-local"]'))
@@ -236,6 +246,7 @@ function createEditor(target, title) {
         bold: fields.mainBold,
         semiBold: fields.mainSemiBold,
         color: fields.mainColor,
+        boxColor: fields.mainBoxColor,
         mode: fields.mode,
         range: [dates.start, dates.end],
         rangeOnce: [dates.onceStart, dates.onceEnd],
@@ -249,6 +260,7 @@ function createEditor(target, title) {
         bold: fields.resultBold,
         semiBold: fields.resultSemiBold,
         color: fields.resultColor,
+        boxColor: fields.resultBoxColor,
         mode: fields.resultMode,
         range: [dates.resultStart, dates.resultEnd],
         rangeOnce: [dates.resultOnceStart, dates.resultOnceEnd],
@@ -267,10 +279,12 @@ function createEditor(target, title) {
       section.message.disabled = !enabled;
       section.maxFont.disabled = section.minFont.disabled = !enabled;
       section.bold.disabled = section.semiBold.disabled = !enabled;
-      for (const radio of section.color) radio.disabled = !enabled;
-      const group = section.color[0].closest(".font-color");
-      group.querySelector(".color-name").textContent =
-        fontPalette.get(section.color.value) ?? section.color.value;
+      for (const colors of [section.boxColor, section.color]) {
+        for (const radio of colors) radio.disabled = !enabled;
+        const group = colors[0].closest(".font-color");
+        group.querySelector(".color-name").textContent =
+          colors.value === "none" ? "" : paletteFor(group).get(colors.value) ?? colors.value;
+      }
       const [lower, upper] = (section.id === "main" && rules.mainFont) || [1, 100];
       section.minFont.min = section.maxFont.min = String(lower);
       section.maxFont.max = String(upper);
@@ -329,6 +343,7 @@ function createEditor(target, title) {
       bold: section.bold.checked,
       semiBold: section.semiBold.checked,
       fontColor: section.color.value || undefined,
+      boxColor: section.boxColor.value || undefined,
       enabled: section.enabled.value === "yes",
       mode,
       start: start?.value ?? "",
@@ -347,12 +362,17 @@ function createEditor(target, title) {
     section.minFont.value = draft.minFontSize ?? (draft.range ? "" : section.minFont.defaultValue);
     section.bold.checked = draft.bold === true;
     section.semiBold.checked = draft.semiBold === true;
-    const group = section.color[0].closest(".font-color");
-    group.querySelector(".legacy-color")?.remove();
-    const color = draft.fontColor?.toLowerCase() ?? "";
-    if (color && !fontPalette.has(color))
-      addSwatch(group, color, color).classList.add("legacy-color");
-    section.color.value = color;
+    for (const [colors, savedColor] of [
+      [section.boxColor, draft.boxColor],
+      [section.color, draft.fontColor],
+    ]) {
+      const group = colors[0].closest(".font-color");
+      group.querySelector(".legacy-color")?.remove();
+      const color = savedColor?.toLowerCase() ?? "";
+      if (color && color !== "none" && !paletteFor(group).has(color))
+        addSwatch(group, color, color).classList.add("legacy-color");
+      colors.value = color;
+    }
     section.enabled.value = draft.enabled ? "yes" : "no";
     section.mode.value = draft.mode;
     const now = Date.now();

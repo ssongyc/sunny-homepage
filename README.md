@@ -92,8 +92,11 @@ maximum of 17 and a minimum of 11 when no values are saved. The active feed expo
 `maxFontSize` and `minFontSize` alongside `notice` only when configured.
 The optional flags `bold` and `semiBold` are mutually exclusive per screen
 and version. Both default to unchecked. Rendering requires app support.
-Each notice can specify an optional `fontColor` in `#RRGGBB` format.
-The editor offers 16 swatches and omits the field for the app default.
+Each notice can specify independent `fontColor` and `boxColor` values in
+`#RRGGBB` format. Both offer 16 swatches and omit the field for the app default.
+The box palette uses `#A0968B` in place of the font palette's indigo (`#303F9F`).
+`boxColor: "none"` requests text without a background or border. It does not
+disable the notice. Rendering this option requires support in the app.
 Previously saved custom colors remain selectable for their notice.
 Latest matches exactly and previous matches strictly older versions.
 Both range modes use Korean time, from the selected start minute up to but

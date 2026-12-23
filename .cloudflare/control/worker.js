@@ -95,6 +95,7 @@ function publicFeed(state, screen, version, latest) {
     bold: item.bold,
     semiBold: item.semiBold,
     fontColor: item.fontColor,
+    boxColor: item.boxColor,
     refreshAfterMs,
     id: item.id,
     once: item.mode === "once" || item.mode === "rangeOnce",
@@ -106,9 +107,10 @@ function readDraft(input, home, policy) {
   if (input.bold !== undefined && typeof input.bold !== "boolean") return null;
   if (input.semiBold !== undefined && typeof input.semiBold !== "boolean") return null;
   if (input.bold && input.semiBold) return null;
-  if (input.fontColor !== undefined &&
-      (typeof input.fontColor !== "string" || !/^#[0-9a-f]{6}$/i.test(input.fontColor)))
-    return null;
+  for (const color of [input.fontColor, input.boxColor === "none" ? undefined : input.boxColor]) {
+    if (color !== undefined && (typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color)))
+      return null;
+  }
   const [lower, upper] = (home && policy.mainFont) || [1, 100];
   for (const size of [minFontSize, maxFontSize]) {
     if (size !== undefined && (typeof size !== "number" || !Number.isInteger(size * 2) || size < lower || size > upper))
@@ -166,6 +168,7 @@ function readDraft(input, home, policy) {
     bold: input.bold,
     semiBold: input.semiBold,
     fontColor: input.fontColor,
+    boxColor: input.boxColor,
     enabled,
     message,
     mode,
