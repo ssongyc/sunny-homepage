@@ -89,7 +89,21 @@ The editor bounds existing values on display without saving or republishing.
 Result notices and other games accept optional font bounds from 1
 to 100 in increments of 0.5. The editor defaults to a
 maximum of 17 and a minimum of 11 when no values are saved. The active feed exposes
-`maxFontSize` and `minFontSize` alongside `notice` only when configured.
+`maxFontSize` and `minFontSize` alongside `notice` when configured.
+For Subway Master Home the Worker also supplies missing bounds and clamps
+published values to `noticePolicies["subway-master"].mainFont` on read.
+Active Subway Master feeds include `maxCharacters`, a map of all eight
+language codes to that screen's limits from `subwayLimits`. Keep limits
+within 1–1,024 Unicode code points and large enough for the localized link.
+To change limits, update the Worker policy and deploy Control. No stored
+draft or publication needs rewriting. Compatible apps read both screens
+at launch via the leaderboard servers. The Home card accommodates font sizes
+up to 40 on one line or 21 on two lines. Long messages can still ellipsize.
+Worker version `3dcc8676-9106-4a7e-afbf-9c463d43edc2` deployed this behavior
+on December 23, 2026. It derives limits on public reads without writing drafts
+or publications. Both Subway Master leaderboard hosts matched the live
+eight-language Home publication and the empty Result feed. Populated Result
+responses were checked locally. Other games retain their existing feed format.
 The optional flags `bold` and `semiBold` are mutually exclusive per screen
 and version. Both default to unchecked. Rendering requires app support.
 Each notice can specify independent `fontColor` and `boxColor` values in

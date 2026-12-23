@@ -386,6 +386,19 @@ export default {
       if (!["home", "result"].includes(screen)) return reply(400);
       const version = url.searchParams.get("appVersion") ?? "";
       const feed = await env.NOTICES.getByName(route[2]).feed(screen, version);
+      if (route[2] === "subway-master" && feed.notice) {
+        const policy = noticePolicies["subway-master"];
+        const section = screen === "home" ? "main" : "result";
+        feed.maxCharacters = Object.fromEntries(
+          languageKeys.map((key) => [key, policy.limits[key][section]]),
+        );
+        if (screen === "home") {
+          const [lower, upper] = policy.mainFont;
+          const clamp = (size) => Math.min(upper, Math.max(lower, size));
+          feed.minFontSize = clamp(feed.minFontSize ?? lower);
+          feed.maxFontSize = clamp(feed.maxFontSize ?? upper);
+        }
+      }
       return Response.json(feed, {
         headers: { ...headers, "Access-Control-Allow-Origin": "*" },
       });
