@@ -40,7 +40,7 @@ const languages = {
 function scheduleValue(value, isEnd, now) {
   if (!value) {
     const day = new Date(now + 9 * 3600000 + (isEnd ? 3 : 0) * 86400000);
-    return day.toISOString().slice(0, 10) + (isEnd ? "T23:00" : "T01:00");
+    return day.toISOString().slice(0, 10) + (isEnd ? "T23:59" : "T01:00");
   }
   if (value.length !== 10) return value;
   // Legacy end dates included the entire last day.
@@ -112,10 +112,12 @@ function schedulePicker(date, id) {
   });
   return {
     date, trigger,
+    get localValue() { return date.value + "T" + time; },
     get value() { return date.value ? date.value + "T" + time : ""; },
     set value(value) {
-      date.value = value.slice(0, 10);
-      display(value.slice(11));
+      const [day, clock] = value.split("T");
+      date.value = day;
+      display(clock);
     },
   };
 }
@@ -181,7 +183,7 @@ function createEditor(target, title) {
         for (const key of Object.keys(languages))
           translations.result[key].value = translations.main[key].value;
         renderOptions();
-        mirrorLatest();
+        if (same.checked) setMatching(false);
       };
       group.prepend(copy);
     }
@@ -227,8 +229,7 @@ function createEditor(target, title) {
 
   function renderOptions() {
     publish.disabled = true;
-    copy.disabled = fields.resultEnabled.value !== "yes" ||
-      (target === "previous" && same.checked);
+    copy.disabled = fields.resultEnabled.value !== "yes";
     const rules =
       noticePolicies[selected.dataset.game] ?? noticePolicies.default;
     for (const section of sections()) {
@@ -278,10 +279,14 @@ function createEditor(target, title) {
     }
   }
 
-  function readSection(section) {
+  function readSection(section, local) {
     const mode = section.mode.value;
     const [start, end] = section[mode] ?? [];
     return {
+      ...(local && {
+        range: section.range.map((picker) => picker.localValue),
+        rangeOnce: section.rangeOnce.map((picker) => picker.localValue),
+      }),
       messages: localized(section),
       maxFontSize: section.maxFont.value ? section.maxFont.valueAsNumber : undefined,
       minFontSize: section.minFont.value ? section.minFont.valueAsNumber : undefined,
@@ -301,8 +306,8 @@ function createEditor(target, title) {
 
   function fillSection(section, draft) {
     fillContent(section, draft);
-    section.maxFont.value = draft.maxFontSize ?? section.maxFont.defaultValue;
-    section.minFont.value = draft.minFontSize ?? section.minFont.defaultValue;
+    section.maxFont.value = draft.maxFontSize ?? (draft.range ? "" : section.maxFont.defaultValue);
+    section.minFont.value = draft.minFontSize ?? (draft.range ? "" : section.minFont.defaultValue);
     section.bold.checked = draft.bold === true;
     section.semiBold.checked = draft.semiBold === true;
     section.enabled.value = draft.enabled ? "yes" : "no";
@@ -310,8 +315,8 @@ function createEditor(target, title) {
     const now = Date.now();
     for (const mode of ["range", "rangeOnce"]) {
       const [start, end] = section[mode];
-      start.value = scheduleValue(draft.mode === mode && draft.start, false, now);
-      end.value = scheduleValue(draft.mode === mode && draft.end, true, now);
+      start.value = draft[mode]?.[0] || scheduleValue(draft.mode === mode && draft.start, false, now);
+      end.value = draft[mode]?.[1] || scheduleValue(draft.mode === mode && draft.end, true, now);
     }
   }
 
@@ -358,9 +363,9 @@ function createEditor(target, title) {
     renderOptions();
   }
 
-  function read() {
+  function read(local = false) {
     const [main, result] = sections();
-    return { main: readSection(main), result: readSection(result) };
+    return { main: readSection(main, local), result: readSection(result, local) };
   }
 
   form.addEventListener("input", (event) => {
@@ -372,7 +377,7 @@ function createEditor(target, title) {
     }
     statusLine.value = "";
     renderOptions();
-    if (target === "latest") mirrorLatest();
+    if (same.checked) setMatching(false);
   });
   cancel.addEventListener("click", () => {
     if (saved.audience === "all" && !latest.reportValidity()) return;
@@ -383,30 +388,20 @@ function createEditor(target, title) {
     if (editor.disabled || !event.submitter) return;
     const action = event.submitter.value;
     if (action !== "delete" && !latest.reportValidity()) return;
-    if (action !== "delete" && target === "previous" && same.checked &&
-        !editors.latest.validateMessages()) return;
     sync(target, action, event.submitter.textContent);
   });
   return {
     editor,
     read,
-    validateMessages() {
-      return Object.values(translations).every((group) =>
-        Object.values(group).every((area) => area.reportValidity()),
-      );
-    },
-    mirror(draft) {
-      for (const section of sections()) fillContent(section, draft[section.id]);
+    copyFrom(draft) {
+      for (const section of sections()) fillSection(section, draft[section.id]);
       renderOptions();
     },
-    setReadOnly(locked) {
+    hideDraftActions(locked) {
       for (const button of form.querySelectorAll('.actions button[value="save"], .actions button[value="delete"]')) {
         button.hidden = locked;
         button.disabled = locked;
       }
-      for (const field of form.querySelectorAll("textarea[aria-describedby]"))
-        field.readOnly = locked;
-      renderOptions();
     },
     reset() {
       form.reset();
@@ -434,43 +429,31 @@ const editors = {
 };
 template.remove();
 
-let independentDraft;
-function mirrorLatest() {
-  if (same.checked) editors.previous.mirror(editors.latest.read());
-}
-
-function setLinked(linked, backup) {
-  same.checked = linked;
-  different.checked = !linked;
-  editors.previous.setReadOnly(linked);
-  if (linked) {
-    independentDraft = backup ?? editors.previous.read();
-    mirrorLatest();
-  } else {
-    if (independentDraft) editors.previous.mirror(independentDraft);
-    independentDraft = undefined;
-  }
+function setMatching(matching) {
+  same.checked = matching;
+  different.checked = !matching;
+  editors.previous.hideDraftActions(matching);
 }
 
 contentMode.addEventListener("change", () => {
   statusLine.value = "";
-  setLinked(same.checked);
+  if (same.checked) editors.previous.copyFrom(editors.latest.read(true));
+  setMatching(same.checked);
 });
 
 function snapshot() {
   return {
-    linked: same.checked,
-    independentDraft,
+    matching: same.checked,
     latest: latest.value,
     builds: Object.fromEntries(
-      Object.entries(editors).map(([key, panel]) => [key, panel.read()]),
+      Object.entries(editors).map(([key, panel]) => [key, panel.read(true)]),
     ),
   };
 }
 
 async function sync(target, action, label) {
   const local = action ? snapshot() : drafts.get(selected);
-  const draft = local?.builds[target];
+  const draft = action && editors[target].read();
   const options = action
     ? {
         method: "POST",
@@ -505,10 +488,7 @@ async function sync(target, action, label) {
         live,
       );
     }
-    const linked = local?.linked && !(target === "previous" && action === "delete");
-    independentDraft = undefined;
-    setLinked(Boolean(linked), target === "previous" && action !== "cancel"
-      ? undefined : local?.independentDraft);
+    setMatching(Boolean(local?.matching) && action !== "delete");
     drafts.delete(selected);
     if (label) statusLine.value = label + " ✓";
   } catch (error) {
@@ -529,7 +509,7 @@ function selectGame(game) {
   selected.setAttribute("aria-pressed", "true");
   document.title = game.textContent + " | Sunny Innovation Lab";
   saved = null;
-  setLinked(false);
+  setMatching(false);
   latest.value = "";
   for (const panel of Object.values(editors)) panel.reset();
   sync();

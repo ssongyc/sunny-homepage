@@ -52,11 +52,9 @@ strictly older releases. Both remain side by side at all widths.
 A game shares one revision
 and release boundary. Only Start applies a changed boundary to both live groups.
 Each side keeps its own messages, schedules, publication IDs and history.
-The default mode edits each side independently. Matching content mirrors the
-latest editor's translations only. Each version independently controls
-Home and result enabled flags and schedules, even while linked.
-Switching back restores the previous editor's separate content unless that side
-was published or reset. Matching mode hides Save and Delete on the previous
+Selecting matching content copies the latest editor's translations, fonts,
+enabled flags and schedules once. Editing either side switches to independent
+mode without undoing the copy. Matching mode hides Save and Delete on the previous
 side only. Start and Cancel remain available on each side. Saving the latest
 draft does not save the previous draft.
 Only these two targets accept edits. Starting a targeted notice replaces
@@ -87,7 +85,7 @@ units or two lines. Copying keeps the whole draft. Shorten over-limit
 fields before saving or publishing. Existing publications remain unchanged.
 For targeted publications enter the reference release as major.minor.patch.
 Each screen and version independently accepts optional font bounds from 1
-to 100 in increments of 0.5, even when messages are linked. The editor defaults to a
+to 100 in increments of 0.5. The editor defaults to a
 maximum of 17 and a minimum of 11 when no values are saved. The active feed exposes
 `maxFontSize` and `minFontSize` alongside `notice` only when configured.
 The optional flags `bold` and `semiBold` are mutually exclusive per screen
@@ -95,7 +93,7 @@ and version. Both default to unchecked. Rendering requires app support.
 Latest matches exactly and previous matches strictly older versions.
 Both range modes use Korean time, from the selected start minute up to but
 not including the end minute. Defaults are today at 01:00 and three days
-later at 23:00 KST. Legacy date-only ranges include the entire final day.
+later at 23:59 KST. Legacy date-only ranges include the entire final day.
 Once and rangeOnce are per device and
 screen. Missing translations are not displayed.
 
