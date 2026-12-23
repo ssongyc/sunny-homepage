@@ -4,7 +4,7 @@ const latest = document.querySelector("#latest");
 const contentMode = document.querySelector("#content-mode");
 const [same, different] = contentMode.querySelectorAll("input");
 const columns = document.querySelector("#columns");
-const statusLine = document.querySelector("output");
+const loadStatus = document.createElement("output");
 const games = document.querySelector(".games");
 function gameAtLocation() {
   return (
@@ -21,7 +21,7 @@ document.title = selected.textContent + " | Sunny Innovation Lab";
 const drafts = new Map();
 games.hidden = false;
 columns.before(versionOptions);
-columns.after(statusLine);
+columns.after(loadStatus);
 versionOptions.hidden = false;
 latest.required = true;
 document.querySelector("h1").hidden = true;
@@ -124,6 +124,8 @@ function schedulePicker(date, id) {
 
 function createEditor(target, title) {
   const form = template.cloneNode(true);
+  const statusLine = form.querySelector("output");
+  statusLine.setAttribute("aria-label", title);
   form.id = target + "-form";
   const fields = form.elements;
   const editor = form.querySelector("fieldset");
@@ -182,6 +184,7 @@ function createEditor(target, title) {
       copy.onclick = () => {
         for (const key of Object.keys(languages))
           translations.result[key].value = translations.main[key].value;
+        statusLine.value = "";
         renderOptions();
         if (same.checked) setMatching(false);
       };
@@ -392,8 +395,10 @@ function createEditor(target, title) {
   });
   return {
     editor,
+    statusLine,
     read,
     copyFrom(draft) {
+      statusLine.value = "";
       for (const section of sections()) fillSection(section, draft[section.id]);
       renderOptions();
     },
@@ -436,7 +441,6 @@ function setMatching(matching) {
 }
 
 contentMode.addEventListener("change", () => {
-  statusLine.value = "";
   if (same.checked) editors.previous.copyFrom(editors.latest.read(true));
   setMatching(same.checked);
 });
@@ -452,6 +456,7 @@ function snapshot() {
 }
 
 async function sync(target, action, label) {
+  const statusLine = action ? editors[target].statusLine : loadStatus;
   const local = action ? snapshot() : drafts.get(selected);
   const draft = action && editors[target].read();
   const options = action
@@ -480,6 +485,8 @@ async function sync(target, action, label) {
     saved = await response.json();
     latest.value = local?.latest ?? saved.latest;
     for (const [key, panel] of Object.entries(editors)) {
+      // Loading the shared response resets both forms, including their outputs.
+      const previousStatus = panel.statusLine.value;
       const live =
         saved.audience === "all" ? saved.builds.all : saved.builds[key];
       panel.load(
@@ -487,10 +494,11 @@ async function sync(target, action, label) {
         key === target && action !== "cancel" ? null : local?.builds[key],
         live,
       );
+      if (previousStatus) panel.statusLine.value = previousStatus;
     }
     setMatching(Boolean(local?.matching) && action !== "delete");
     drafts.delete(selected);
-    if (label) statusLine.value = label + " ✓";
+    if (label) statusLine.value = label.trim() + " ✓";
   } catch (error) {
     statusLine.value = error.message;
   } finally {

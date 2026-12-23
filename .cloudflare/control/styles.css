@@ -251,6 +251,12 @@ output {
   display: block;
   margin-bottom: 36px;
 }
+#columns output {
+  max-width: 360px;
+  margin-inline: auto;
+  min-height: 1.5em;
+  overflow-wrap: anywhere;
+}
 @media (max-width: 760px) {
   .games {
     display: grid;
