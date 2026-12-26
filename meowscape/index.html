@@ -237,6 +237,66 @@
         top: 50%;
       }
 
+      .meowscape-story {
+        --board-frame: clamp(0.5rem, 1.5vw, 0.8rem);
+        position: relative;
+        box-sizing: border-box;
+        width: calc(100% * var(--meowscape-media-scale));
+        max-width: 40rem;
+        margin: 48px auto 0;
+        padding: clamp(1.65rem, 4vw, 2.75rem) clamp(1.35rem, 5vw, 3rem) 3.75rem;
+        border: 4px solid #ffd67d;
+        border-radius: 1rem;
+        background: #262824;
+        color: #f8f7ef;
+        box-shadow: inset 0 0 0 var(--board-frame) #66686a, 0 3px 5px #40261930;
+        font-family: "Chalkboard SE", "Segoe Print", "Comic Sans MS", system-ui, sans-serif;
+        font-size: clamp(1rem, 2.2vw, 1.2rem);
+        line-height: 1.55;
+        text-align: center;
+        overflow-wrap: break-word;
+      }
+
+      .meowscape-story::after {
+        content: "";
+        position: absolute;
+        bottom: var(--board-frame);
+        left: 13%;
+        width: 2.3rem;
+        height: 0.35rem;
+        border-radius: 1px 1px 0 0;
+        background: #fffdf3;
+        box-shadow: 2.65rem 0 #ee9796;
+      }
+
+      .meowscape-story::before {
+        content: "";
+        position: absolute;
+        right: 10%;
+        bottom: calc(var(--board-frame) + 0.5rem);
+        width: 2rem;
+        height: 2rem;
+        background:
+          radial-gradient(ellipse 9% 15% at 16% 40%, #d78382 90%, transparent 100%),
+          radial-gradient(ellipse 9% 16% at 35% 22%, #d78382 90%, transparent 100%),
+          radial-gradient(ellipse 9% 16% at 58% 20%, #d78382 90%, transparent 100%),
+          radial-gradient(ellipse 9% 15% at 79% 36%, #d78382 90%, transparent 100%),
+          radial-gradient(ellipse 29% 24% at 50% 70%, #d78382 90%, transparent 100%);
+        transform: rotate(-16deg);
+      }
+
+      .meowscape-story p {
+        margin: 0;
+      }
+
+      .meowscape-story p + p {
+        margin-top: 0.75rem;
+      }
+
+      html[lang="en"] .meowscape-story [lang="ko"],
+      html[lang="ko"] .meowscape-story [lang="en"] {
+        display: none;
+      }
     </style>
     <link rel="stylesheet" href="./tutorial/tutorial.css?v=1cc30f1fde60" />
     <script type="module" src="./tutorial/tutorial.js?v=fc4a0d9eae42"></script>
@@ -279,6 +339,18 @@
             <button class="member-hotspot" type="button" aria-label="Yaongi" aria-pressed="false"></button>
             <span class="member-name" aria-hidden="true">Yaongi</span>
           </div>
+        </div>
+      </div>
+      <div class="meowscape-story">
+        <div lang="en">
+          <p>I wake from a deep sleep and find myself in the house where I used to live, just me and my cat.</p>
+          <p>Yaongi is looking at me from inside the carrier. I don't know what happened, but it feels like I haven't seen Yaongi in a long time.</p>
+          <p>First, I should let Yaongi out. Then I'll explore the rooms one by one and look for a way out of the house.</p>
+        </div>
+        <div lang="ko">
+          <p>깊은 잠에서 깨어나니, 예전에 고양이와 단둘이 살던 집이었다.</p>
+          <p>이동 케이지 안에서 야옹이가 나를 바라보고 있다. 무슨 일이 있었는지는 모르겠지만, 아주 오랜만에 만난 것만 같다.</p>
+          <p>우선 야옹이를 케이지에서 꺼내 주자. 그리고 방들을 하나씩 둘러보며 집 밖으로 나갈 방법을 찾아보자.</p>
         </div>
       </div>
       <section class="tutorial" aria-labelledby="tutorial-title">
