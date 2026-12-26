@@ -141,8 +141,14 @@
       .member-hotspot {
         position: absolute;
         inset: 0;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
         cursor: help;
         pointer-events: auto;
+        touch-action: manipulation;
         clip-path: polygon(
           27% 5%, 43% 0, 62% 0, 78% 6%, 84% 17%, 77% 24%, 91% 31%,
           100% 46%, 93% 56%, 86% 60%, 88% 92%, 96% 96%, 93% 100%,
@@ -176,6 +182,20 @@
         visibility: hidden;
       }
 
+      @container (max-width: 12rem) {
+        .team-member--chanwoo {
+          --name-anchor: 94%;
+        }
+
+        .team-member--heesu {
+          --name-anchor: 39%;
+        }
+
+        .member-name {
+          padding-inline: 0.45rem;
+        }
+      }
+
       .member-name::after {
         content: "";
         position: absolute;
@@ -189,8 +209,14 @@
         background: #fff8e9;
       }
 
-      .member-hotspot:is(:hover, :focus-visible) + .member-name {
+      .member-hotspot:is(:focus-visible, [aria-pressed="true"]) + .member-name {
         visibility: visible;
+      }
+
+      @media (hover: hover) {
+        .member-hotspot:hover + .member-name {
+          visibility: visible;
+        }
       }
 
       .team-member--yaongi {
@@ -212,7 +238,7 @@
       }
 
     </style>
-    <link rel="stylesheet" href="./tutorial/tutorial.css?v=871d0a04472e" />
+    <link rel="stylesheet" href="./tutorial/tutorial.css?v=1cc30f1fde60" />
     <script type="module" src="./tutorial/tutorial.js?v=fc4a0d9eae42"></script>
   </head>
   <body>
@@ -234,23 +260,23 @@
             alt="The yellow-and-white Meowscape cat in front of two developers, a planner, and an artist."
           />
           <div class="team-member team-member--chanwoo">
-            <span class="member-hotspot" role="img" aria-label="Chanwoo" tabindex="0"></span>
+            <button class="member-hotspot" type="button" aria-label="Chanwoo" aria-pressed="false"></button>
             <span class="member-name" aria-hidden="true">Chanwoo</span>
           </div>
           <div class="team-member team-member--song-wook">
-            <span class="member-hotspot" role="img" aria-label="Song Wook" tabindex="0"></span>
+            <button class="member-hotspot" type="button" aria-label="Song Wook" aria-pressed="false"></button>
             <span class="member-name" aria-hidden="true">Song Wook</span>
           </div>
           <div class="team-member team-member--rs">
-            <span class="member-hotspot" role="img" aria-label="R.S." tabindex="0"></span>
+            <button class="member-hotspot" type="button" aria-label="R.S." aria-pressed="false"></button>
             <span class="member-name" aria-hidden="true">R.S.</span>
           </div>
           <div class="team-member team-member--heesu">
-            <span class="member-hotspot" role="img" aria-label="Heesu" tabindex="0"></span>
+            <button class="member-hotspot" type="button" aria-label="Heesu" aria-pressed="false"></button>
             <span class="member-name" aria-hidden="true">Heesu</span>
           </div>
           <div class="team-member team-member--yaongi">
-            <span class="member-hotspot" role="img" aria-label="Yaongi" tabindex="0"></span>
+            <button class="member-hotspot" type="button" aria-label="Yaongi" aria-pressed="false"></button>
             <span class="member-name" aria-hidden="true">Yaongi</span>
           </div>
         </div>
@@ -287,5 +313,21 @@
       <a href="https://marmalade-neptune-dbe.notion.site/Terms-Conditions-c18656ce6c6045e590f652bf8291f28b?pvs=74">Terms</a>
       <a href="https://marmalade-neptune-dbe.notion.site/Privacy-Policy-ced8ead72ced4d8791ca4a71a289dd6b">Privacy</a>
     </footer>
+    <script type="module">
+      let activePortrait = null;
+
+      document.addEventListener("click", (event) => {
+        const portrait = event.target.closest(".member-hotspot");
+
+        if (portrait && event.pointerType === "mouse" && matchMedia("(hover: hover)").matches) {
+          return;
+        }
+
+        const nextPortrait = portrait === activePortrait ? null : portrait;
+        activePortrait?.setAttribute("aria-pressed", "false");
+        nextPortrait?.setAttribute("aria-pressed", "true");
+        activePortrait = nextPortrait;
+      });
+    </script>
   </body>
 </html>

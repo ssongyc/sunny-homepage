@@ -1,7 +1,21 @@
+:root {
+  --meowscape-media-scale: 0.65;
+}
+
 .team-portraits,
 .tutorial {
-  width: 65%;
+  width: calc(100% * var(--meowscape-media-scale));
   margin-inline: auto;
+}
+
+@media (max-width: 48rem), (hover: none) and (max-width: 60rem) {
+  :root {
+    --meowscape-media-scale: 1;
+  }
+
+  main {
+    padding-inline: 8px;
+  }
 }
 
 .tutorial {
@@ -112,7 +126,7 @@
   transform: translateX(-50%);
   width: max-content;
   min-width: 100%;
-  max-width: calc(100% / 0.65);
+  max-width: calc(100% / var(--meowscape-media-scale));
   margin: 0.75rem 0 0;
   padding: 0.5rem clamp(0.8rem, 3vw, 1.5rem);
   border: 2px solid #ffd265;
