@@ -17,7 +17,7 @@
       main {
         max-width: 72rem;
         margin-inline: auto;
-        padding: 0 clamp(1rem, 4vw, 3rem) 2rem;
+        padding: 0 clamp(1rem, 4vw, 3rem) 48px;
       }
 
       .page-settings {
@@ -70,8 +70,149 @@
         height: auto;
         border-radius: clamp(0.5rem, 2vw, 1rem);
       }
+      .site-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem 1rem;
+        min-height: 58px;
+        padding: 0 1rem;
+        background: #272727;
+        color: #fff;
+      }
+
+      .site-footer a {
+        color: inherit;
+        text-underline-offset: 0.2em;
+      }
+
+      .site-footer img {
+        width: 102px;
+        border-radius: 0;
+      }
+      .team-portraits {
+        aspect-ratio: 3 / 2;
+        container-type: size;
+        overflow: hidden;
+        border-radius: clamp(0.5rem, 2vw, 1rem);
+      }
+
+      .team-portraits::before {
+        content: "";
+        display: block;
+        height: 3.5%;
+        background: linear-gradient(
+          90deg, #fbc96d, #fdcb64 5.5%, #f6e6d0 5.6%,
+          #e8d8bf 12.4%, #fcca68 12.9%, #fcc96d
+        );
+      }
+
+      .team-artwork {
+        position: relative;
+      }
+
+      .team-artwork .team-illustration {
+        border-radius: 0;
+      }
+
+      .team-member {
+        position: absolute;
+        pointer-events: none;
+      }
+
+      .team-member--chanwoo {
+        inset: 7% 66.7% 19.6% 15.6%;
+      }
+
+      .team-member--song-wook {
+        inset: 7% 50.5% 19.6% 35%;
+      }
+
+      .team-member--rs {
+        inset: 7% 33.2% 19.6% 49.85%;
+      }
+
+      .team-member--heesu {
+        inset: 8.4% 15.6% 19.6% 68.5%;
+        --name-anchor: 60.5%;
+      }
+
+      .member-hotspot {
+        position: absolute;
+        inset: 0;
+        cursor: help;
+        pointer-events: auto;
+        clip-path: polygon(
+          27% 5%, 43% 0, 62% 0, 78% 6%, 84% 17%, 77% 24%, 91% 31%,
+          100% 46%, 93% 56%, 86% 60%, 88% 92%, 96% 96%, 93% 100%,
+          8% 100%, 4% 96%, 12% 92%, 17% 59%, 3% 52%, 0 45%,
+          9% 33%, 28% 25%, 22% 17%
+        );
+      }
+
+      .team-member--heesu .member-hotspot {
+        clip-path: polygon(
+          38% 7%, 58% 5%, 61% 0, 78% 0, 88% 7%, 85% 13%, 94% 21%,
+          86% 27%, 99% 34%, 100% 49%, 86% 54%, 98% 100%, 4% 100%,
+          12% 54%, 0 48%, 6% 33%, 25% 28%, 16% 22%, 22% 14%
+        );
+      }
+
+      .member-name {
+        position: absolute;
+        top: max(0px, calc(2.375rem - 10.5cqh));
+        left: var(--name-anchor, 55%);
+        white-space: nowrap;
+        transform: translate(-50%, calc(-100% - 0.45rem));
+        padding: 0.3rem 0.65rem;
+        border: 1px solid #402619;
+        border-radius: 0.55rem;
+        background: #fff8e9;
+        font-size: clamp(0.75rem, 2vw, 1rem);
+        font-weight: 700;
+        line-height: 1.2;
+        pointer-events: none;
+        visibility: hidden;
+      }
+
+      .member-name::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        width: 0.45rem;
+        height: 0.45rem;
+        transform: translate(-50%, -50%) rotate(45deg);
+        border-right: 1px solid #402619;
+        border-bottom: 1px solid #402619;
+        background: #fff8e9;
+      }
+
+      .member-hotspot:is(:hover, :focus-visible) + .member-name {
+        visibility: visible;
+      }
+
+      .team-member--yaongi {
+        inset: 73.7% 42.5% 4.4% 42.4%;
+        --name-anchor: 73%;
+      }
+
+      .team-member--yaongi .member-hotspot {
+        clip-path: polygon(
+          30% 0, 39% 0, 41% 17%, 28% 27%, 13% 37%, 14% 44%,
+          32% 43%, 47% 53%, 52% 49%, 69% 55%, 96% 51%, 96% 62%,
+          99% 93%, 100% 100%, 7% 100%, 3% 77%, 5% 55%, 0 49%,
+          0 36%, 13% 28%, 29% 20%
+        );
+      }
+
+      .team-member--yaongi .member-name {
+        top: 50%;
+      }
+
     </style>
-    <link rel="stylesheet" href="./tutorial/tutorial.css?v=c920859541ef" />
+    <link rel="stylesheet" href="./tutorial/tutorial.css?v=871d0a04472e" />
     <script type="module" src="./tutorial/tutorial.js?v=fc4a0d9eae42"></script>
   </head>
   <body>
@@ -83,13 +224,37 @@
           <option value="ko" lang="ko">한국어</option>
         </select>
       </header>
-      <img
-        class="team-illustration"
-        src="./meowscape-team.webp"
-        width="1536"
-        height="1024"
-        alt="The yellow-and-white Meowscape cat in front of two developers, a planner, and an artist."
-      />
+      <div class="team-portraits">
+        <div class="team-artwork">
+          <img
+            class="team-illustration"
+            src="./meowscape-team.webp"
+            width="1536"
+            height="1024"
+            alt="The yellow-and-white Meowscape cat in front of two developers, a planner, and an artist."
+          />
+          <div class="team-member team-member--chanwoo">
+            <span class="member-hotspot" role="img" aria-label="Chanwoo" tabindex="0"></span>
+            <span class="member-name" aria-hidden="true">Chanwoo</span>
+          </div>
+          <div class="team-member team-member--song-wook">
+            <span class="member-hotspot" role="img" aria-label="Song Wook" tabindex="0"></span>
+            <span class="member-name" aria-hidden="true">Song Wook</span>
+          </div>
+          <div class="team-member team-member--rs">
+            <span class="member-hotspot" role="img" aria-label="R.S." tabindex="0"></span>
+            <span class="member-name" aria-hidden="true">R.S.</span>
+          </div>
+          <div class="team-member team-member--heesu">
+            <span class="member-hotspot" role="img" aria-label="Heesu" tabindex="0"></span>
+            <span class="member-name" aria-hidden="true">Heesu</span>
+          </div>
+          <div class="team-member team-member--yaongi">
+            <span class="member-hotspot" role="img" aria-label="Yaongi" tabindex="0"></span>
+            <span class="member-name" aria-hidden="true">Yaongi</span>
+          </div>
+        </div>
+      </div>
       <section class="tutorial" aria-labelledby="tutorial-title">
         <h2 id="tutorial-title">Play the tutorial</h2>
         <div class="tutorial-stage">
@@ -106,9 +271,21 @@
           </button>
         </div>
         <p class="tutorial-status" role="status">
-          Would you like a quick introduction to Meowscape?<br />Press the Play button.
+          Would you like a quick introduction to Meowscape? <br />Press the Play button.
         </p>
       </section>
     </main>
+    <footer class="site-footer" id="site-footer">
+      <a href="/">
+        <img
+          src="./sunny-settings-logo.png"
+          width="102"
+          height="34"
+          alt="Sunny Innovation Lab"
+        />
+      </a>
+      <a href="https://marmalade-neptune-dbe.notion.site/Terms-Conditions-c18656ce6c6045e590f652bf8291f28b?pvs=74">Terms</a>
+      <a href="https://marmalade-neptune-dbe.notion.site/Privacy-Policy-ced8ead72ced4d8791ca4a71a289dd6b">Privacy</a>
+    </footer>
   </body>
 </html>
