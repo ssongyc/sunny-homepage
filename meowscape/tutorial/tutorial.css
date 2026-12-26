@@ -1,0 +1,149 @@
+.tutorial {
+  width: 100%;
+  margin: clamp(3rem, 7vw, 5rem) auto 0;
+}
+
+.tutorial h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  text-align: center;
+}
+
+.tutorial-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: clamp(0.5rem, 2vw, 1rem);
+  background: #78442d;
+}
+
+/* Cover the debug panel at its fixed position in the 1280 x 590 screenshots. */
+.tutorial-stage::after {
+  content: "";
+  position: absolute;
+  top: 1.35%;
+  left: 74.14%;
+  width: 19.06%;
+  height: 11.19%;
+  background: linear-gradient(to right, #fcd474 97.8%, #f5cb65 98.5%);
+  pointer-events: none;
+}
+
+.tutorial-stage:has(.tutorial-scene:not([src*="/kitchen-"]))::after {
+  background:
+    linear-gradient(#2f1d0f, #2f1d0f) no-repeat,
+    linear-gradient(90deg, #a35e32, #a35d31 62%, #9d572f 66%, #a25e32 72%, #a15e34);
+  background-position: 70% top, center;
+  background-size: 59% 10.5%, 100% 100%;
+}
+
+.tutorial .tutorial-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+}
+
+.tutorial-target {
+  position: absolute;
+  top: var(--target-y);
+  left: var(--target-x);
+  width: max(2.75rem, var(--target-width));
+  height: max(2.75rem, var(--target-height));
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tutorial-target::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(1.2rem, 4vw, 2rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 2px solid #fff8e9;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #704021;
+  pointer-events: none;
+  animation: tutorial-contact 1.5s ease-out infinite;
+}
+
+.tutorial .tutorial-paw {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(1.8rem, 5vw, 3.5rem);
+  height: auto;
+  border-radius: 0;
+  transform: translate(-50%, 0);
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 2px 2px #40261980);
+  pointer-events: none;
+  animation: tutorial-press 1.5s ease-in-out infinite;
+}
+
+.tutorial-target:is(:hover, :focus-visible)::before {
+  border-color: #ffce54;
+  box-shadow: 0 0 0 2px #402619;
+}
+
+.tutorial-target:focus-visible,
+.tutorial-play:focus-visible {
+  outline: 3px solid #ffd265;
+  outline-offset: 3px;
+}
+
+.tutorial-status {
+  margin: 0.75rem 0 0;
+  padding: 0.85rem clamp(0.8rem, 3vw, 1.5rem);
+  border: 2px solid #ffd265;
+  border-radius: 0.75rem;
+  background: #402619;
+  color: #fff8e9;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.tutorial-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-height: 2.75rem;
+  padding: 0.65rem 1.1rem;
+  border: 2px solid #ffd265;
+  border-radius: 0.55rem;
+  background: #402619;
+  color: #fff8e9;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tutorial-play[hidden] {
+  display: none;
+}
+
+@keyframes tutorial-press {
+  0%, 100% { transform: translate(-50%, 20%); }
+  45%, 60% { transform: translate(-50%, 0) scale(0.95); }
+}
+
+@keyframes tutorial-contact {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  45%, 60% { transform: translate(-50%, -50%) scale(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-target::before,
+  .tutorial .tutorial-paw {
+    animation: none;
+  }
+}

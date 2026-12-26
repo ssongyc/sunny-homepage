@@ -20,6 +20,22 @@
         padding: clamp(2rem, 6vw, 4rem) clamp(1rem, 4vw, 3rem) 2rem;
       }
 
+      .page-settings {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 0.75rem;
+      }
+
+      .page-language {
+        min-height: 2.75rem;
+        padding: 0.35rem 0.65rem;
+        border: 1px solid #78442d;
+        border-radius: 0.5rem;
+        background: #fff8e9;
+        color: inherit;
+        font: inherit;
+      }
+
       h1 {
         margin: 0 0 clamp(1.25rem, 3vw, 2rem);
         font-size: clamp(1.75rem, 7.8vw, 5rem);
@@ -35,16 +51,44 @@
         border-radius: clamp(0.5rem, 2vw, 1rem);
       }
     </style>
+    <link rel="stylesheet" href="./tutorial/tutorial.css" />
+    <script type="module" src="./tutorial/tutorial.js"></script>
   </head>
   <body>
     <main>
+      <div class="page-settings">
+        <select class="page-language" aria-label="Language" disabled>
+          <option value="en" lang="en" selected>English</option>
+          <option value="ko" lang="ko">한국어</option>
+        </select>
+      </div>
       <h1>MEOWSCAPE</h1>
       <img
+        class="team-illustration"
         src="./meowscape-team.webp"
         width="1536"
         height="1024"
         alt="The yellow-and-white Meowscape cat in front of two developers, a planner, and an artist."
       />
+      <section class="tutorial" aria-labelledby="tutorial-title">
+        <h2 id="tutorial-title">Play the tutorial</h2>
+        <div class="tutorial-stage">
+          <img
+            class="tutorial-scene"
+            src="./tutorial/kitchen-locked.jpg"
+            width="1280"
+            height="590"
+            alt="The kitchen with the cat inside a locked carrier."
+          />
+          <button class="tutorial-play" type="button" lang="en" disabled>Play Tutorial</button>
+          <button class="tutorial-target" type="button" hidden>
+            <img class="tutorial-paw" src="./tutorial/paw.webp" alt="" draggable="false" />
+          </button>
+        </div>
+        <p class="tutorial-status" role="status">
+          Would you like a quick introduction to Meowscape? Press the Play button.
+        </p>
+      </section>
     </main>
   </body>
 </html>
