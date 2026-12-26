@@ -17,16 +17,20 @@
       main {
         max-width: 72rem;
         margin-inline: auto;
-        padding: clamp(2rem, 6vw, 4rem) clamp(1rem, 4vw, 3rem) 2rem;
+        padding: 0 clamp(1rem, 4vw, 3rem) 2rem;
       }
 
       .page-settings {
-        display: flex;
-        justify-content: flex-end;
-        margin-bottom: 0.75rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: 0.75rem;
+        padding-block: clamp(1.25rem, 3vw, 2rem);
       }
 
       .page-language {
+        grid-column: 3;
+        justify-self: end;
         min-height: 2.75rem;
         padding: 0.35rem 0.65rem;
         border: 1px solid #78442d;
@@ -37,11 +41,27 @@
       }
 
       h1 {
-        margin: 0 0 clamp(1.25rem, 3vw, 2rem);
+        grid-column: 2;
+        margin: 0;
         font-size: clamp(1.75rem, 7.8vw, 5rem);
         font-weight: 800;
         line-height: 1.05;
         text-align: center;
+      }
+
+      @media (max-width: 36rem) {
+        .page-settings {
+          grid-template-columns: minmax(0, 1fr) auto;
+        }
+
+        h1 {
+          grid-column: 1;
+          font-size: clamp(1rem, 7vw, 2.5rem);
+        }
+
+        .page-language {
+          grid-column: 2;
+        }
       }
 
       img {
@@ -56,13 +76,13 @@
   </head>
   <body>
     <main>
-      <div class="page-settings">
+      <header class="page-settings">
+        <h1>MEOWSCAPE</h1>
         <select class="page-language" aria-label="Language" disabled>
           <option value="en" lang="en" selected>English</option>
           <option value="ko" lang="ko">한국어</option>
         </select>
-      </div>
-      <h1>MEOWSCAPE</h1>
+      </header>
       <img
         class="team-illustration"
         src="./meowscape-team.webp"
@@ -86,7 +106,7 @@
           </button>
         </div>
         <p class="tutorial-status" role="status">
-          Would you like a quick introduction to Meowscape? Press the Play button.
+          Would you like a quick introduction to Meowscape?<br />Press the Play button.
         </p>
       </section>
     </main>

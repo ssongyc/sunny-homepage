@@ -88,7 +88,7 @@ const messages = {
     language: "Language",
     title: "Play the tutorial",
     team: teamIllustration.alt,
-    intro: status.textContent.trim(),
+    intro: status.innerText.trim(),
     complete: "Tutorial complete.",
     sceneError: "Could not load the tutorial image.",
     loadError: "Could not load the tutorial images.",
